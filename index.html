@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="חולבים"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#070d1f">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1630">
+<title>חולבים את השוק</title>
+<meta name="claude:search" content="אפליקציית מסחר בעברית לקהילת VIP בעיצוב כחול עמוק ותכלת: צ'אט קבוצתי עם חדשות וסקירה שבועית, העסקאות של המנהל עם גרף נרות לכל עסקה, אקדמיה עם סרטוני לימוד, בוט חוזים עתידיים על נאסד״ק וזהב עם בוט שאלות AI, ויומן עסקאות שמתמלא לבד מהעסקאות של המנהל ושל הבוט. נראית כמו אפליקציית ברוקר בטלפון עם פס מחירים רץ, לשוניות למטה וגיליונות שנפתחים מלמטה.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a members' trading app at night: calm, exact, premium
+   IDEA   the club's own broker-style app: chat first, academy in the middle, bot and journal at the edges
+   PICTURE candlestick charts with entry, stop and target for every trade; a running price tape
+   COLOUR midnight navy ground, aqua lead, mint for gains, coral for losses, warm gold for Asher's own trades
+   TYPE   Secular One for titles and figures, Assistant for reading
+   LAYOUT phone: full screen with a glass tab bar; laptop: the app in a phone frame beside the brand */
+:root{color-scheme:dark;--bg:#070d1d;--bg2:#0c1630;--p:#0f1a36;--p2:#132049;--ln:#1e2c57;--ink:#eef3ff;--mut:#8796bd;--aq:#4fd1e8;--mi:#46e3a7;--co:#ff7e7e;--go:#ffd27a;--bl:#a9c3ff;--fd:"Secular One","Assistant",system-ui,sans-serif;--fb:"Assistant",system-ui,-apple-system,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 600px at 80% 0%,#12305a 0,transparent 60%),radial-gradient(700px 500px at 0% 100%,#0c3a3a 0,transparent 60%),#050a16;color:var(--ink);font:16px/1.5 var(--fb);overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--fd);font-weight:400;margin:0;line-height:1.15}
+.n{font-family:var(--fd);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.up{color:var(--mi)}.dn{color:var(--co)}.mut{color:var(--mut)}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--aq);outline-offset:2px;border-radius:10px}
+@keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes fu{0%{background:rgba(70,227,167,.35)}100%{background:transparent}}
+@keyframes fd{0%{background:rgba(255,126,126,.35)}100%{background:transparent}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{height:100%;display:grid;place-items:center;gap:56px}
+.side{display:none}
+@media(min-width:1000px){.stage{grid-template-columns:minmax(0,360px) auto;justify-content:center}.side{display:block}
+.side h1{font-size:50px;background:linear-gradient(180deg,#bff4fb,var(--aq));-webkit-background-clip:text;background-clip:text;color:transparent}
+.side p{color:#b9c6e6;font-size:18px;margin:14px 0 0}
+.side ul{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:10px;color:#d6defa}
+.side li{display:flex;gap:10px;align-items:center}.side li i{width:8px;height:8px;border-radius:50%;background:var(--mi)}}
+.app{position:relative;width:100%;height:100%;background:linear-gradient(180deg,var(--bg2),var(--bg));overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:600px){.app{width:400px;height:min(860px,calc(100% - 40px));border-radius:44px;border:1px solid #22325f;box-shadow:0 0 0 10px #060b18,0 0 0 11px #1b2850,0 40px 120px rgba(79,209,232,.18)}}
+.tape{display:flex;align-items:center;background:#060b18;border-bottom:1px solid #18244a;padding-top:env(safe-area-inset-top,0px);overflow:hidden}
+.tape .st{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;font-weight:700;color:var(--mut);background:#060b18;z-index:1;border-inline-end:1px solid #18244a}
+.tape .st i{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.tape .st.live i{background:var(--mi);animation:pulse 1.4s infinite}.tape .st.live{color:var(--mi)}
+.tape .run{flex:1;overflow:hidden;direction:ltr}
+.tape .tr2{display:flex;width:max-content;animation:tape 40s linear infinite}
+.tape .tr2 span{flex:none;padding:8px 14px;font-family:var(--fd);font-size:13px;color:var(--mut);white-space:nowrap}
+.tape .tr2 b{color:var(--ink);font-weight:400}
+.screens{position:relative;flex:1}
+.scr{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 112px;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .22s,transform .22s}
+.scr.on{opacity:1;transform:none;pointer-events:auto}
+.scr::-webkit-scrollbar{display:none}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.hd h2{font-size:27px;flex:1}
+.ring{width:44px;height:44px;border-radius:50%;padding:2px;background:conic-gradient(var(--aq),var(--mi),var(--aq));flex:none}
+.ring span{display:flex;width:100%;height:100%;border-radius:50%;background:var(--bg2);align-items:center;justify-content:center}
+.me{width:40px;height:40px;border-radius:50%;background:linear-gradient(140deg,var(--aq),#2a7fd4);display:flex;align-items:center;justify-content:center;font-family:var(--fd);color:#06101f;flex:none}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--p);border:1px solid #1b2850;border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{min-height:40px;border-radius:10px;color:var(--mut);font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:#1b2b58;color:var(--ink)}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:20px;padding:14px}
+.lbl{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#bcd0ff;margin:16px 0 10px}
+.lbl i{width:8px;height:8px;border-radius:50%}
+.chip{display:inline-block;font-size:12px;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.cg{background:rgba(70,227,167,.14);color:#7cf0c4}.cr{background:rgba(255,126,126,.14);color:#ffa3a3}.cb{background:rgba(127,168,255,.14);color:var(--bl)}.cy{background:rgba(255,210,122,.14);color:var(--go)}
+.demo{font-size:12px;color:var(--mut);text-align:center;margin:10px 0 0}
+.fu{animation:fu 1s}.fd{animation:fd 1s}
+.who{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px}
+.w-mine{background:rgba(255,210,122,.16);color:var(--go)}.w-bot{background:rgba(79,209,232,.16);color:var(--aq)}.w-me{background:rgba(169,195,255,.14);color:var(--bl)}
+</style>
+<div class="stage">
+ <div class="side">
+  <h1>חולבים את השוק</h1>
+  <p>האפליקציה של הקהילה: הצ'אט, העסקאות, האקדמיה, בוט החוזים ויומן העסקאות, הכול במקום אחד.</p>
+  <ul><li><i></i>צ'אט קבוצתי עם חדשות וסקירה שבועית</li><li><i></i>כל עסקה עם גרף, כניסה, סטופ ויעד</li><li><i></i>יומן שמתמלא לבד מהעסקאות</li><li><i></i>בוט על נאסד״ק וזהב ובוט שאלות AI</li></ul>
+ </div>
+ <div class="app" id="app">
+  <div class="tape"><span class="st" id="liveSt"><i></i><span id="liveTx"></span></span><div class="run"><div class="tr2" id="tape"></div></div></div>
+  <div class="screens">
+
+<style>
+.msgs{display:flex;flex-direction:column;gap:12px}
+.m{display:flex;gap:8px;align-items:flex-end}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:13px}
+.bub{background:#121d3d;border:1px solid var(--ln);border-radius:20px 20px 20px 6px;padding:9px 12px;max-width:80%}
+.bub .nm{font-size:12px;font-weight:700}
+.bub time{display:block;font-size:11px;color:#6f7fa8;text-align:left;margin-top:2px}
+.m.mine .bub{background:linear-gradient(140deg,#1b4d63,#164a48);border-color:#2a6a7c;border-radius:20px 20px 6px 20px}
+.m.mine{flex-direction:row-reverse}
+.an{background:rgba(79,209,232,.08);border:1px solid rgba(79,209,232,.28);border-radius:20px 20px 20px 6px;padding:12px;width:calc(100% - 40px)}
+.an svg{display:block;width:100%;height:58px;margin-top:6px}
+.tm{background:#121d3d;border:1px solid rgba(255,210,122,.35);border-radius:20px 20px 20px 6px;padding:12px;width:calc(100% - 40px);text-align:start}
+.sysm{display:flex;gap:10px;align-items:center;background:var(--p);border:1px solid #1b2850;border-radius:16px;padding:10px 12px;margin-inline-start:40px;font-size:14px;text-align:start}
+.day{align-self:center;font-size:12px;color:var(--mut);background:#0f1a36;border-radius:99px;padding:3px 12px}
+.comp{position:sticky;bottom:84px;display:flex;gap:8px;margin-top:14px;padding:8px 0;background:linear-gradient(180deg,transparent,#0a1328 40%)}
+.comp input{flex:1;height:48px;border-radius:24px;background:var(--p);border:1px solid var(--ln);padding:0 16px;font-size:16px;color:var(--ink)}
+.comp input::placeholder{color:#6f7fa8}
+.send{width:48px;height:48px;border-radius:50%;background:linear-gradient(140deg,var(--aq),var(--mi));display:flex;align-items:center;justify-content:center;flex:none}
+.news{display:grid;gap:10px}
+.nw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;text-align:start;width:100%;background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:13px}
+.nw i{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--fd);font-size:12px}
+.nw b{display:block;font-family:var(--fd);font-weight:400;font-size:16px;line-height:1.25}
+.nw span{font-size:13px;color:var(--mut)}
+.wk h3{font-size:18px;margin:18px 0 8px;display:flex;gap:8px;align-items:center}
+.wk ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.wk li{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;font-size:15px}
+.wk li b{font-family:var(--fd);font-weight:400}
+.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lv .card div{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+</style>
+   <section class="scr on" id="s-chat" aria-label="צ'אט">
+    <div class="hd"><span class="ring"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4fd1e8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16l5-6 4 4 9-9"/><path d="M15 5h6v6"/></svg></span></span><div style="flex:1"><h2 style="font-size:19px;white-space:nowrap">חולבים את השוק</h2><div class="mut" style="font-size:13px">קבוצת VIP</div></div><button class="chip cb" id="adm" hidden data-stats="1" style="font-size:12px;gap:6px;align-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#46e3a7"></span><span id="admOn" class="n">0</span> מחוברים · <span id="admReg" class="n">0</span> רשומים</button><button class="me meB" id="meBtn" data-go="me" aria-label="האזור האישי שלי">א</button></div>
+    <div class="seg" data-seg="chat"><button aria-pressed="true" data-v="feed">צ'אט</button><button aria-pressed="false" data-v="news">חדשות</button><button aria-pressed="false" data-v="week">סקירה שבועית</button></div>
+    <div data-pane="chat:feed"><div class="msgs" id="msgs"></div>
+     <form class="comp" id="comp"><label for="msgIn" style="position:absolute;width:1px;height:1px;overflow:hidden">הודעה</label><input id="msgIn" autocomplete="off" placeholder="כתבו לקבוצה…"><button class="send" aria-label="שליחה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06101f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4L9 15"/><path d="M20 4l-6 16-3-7-7-3z"/></svg></button></form>
+    </div>
+    <div data-pane="chat:news" hidden><div class="news" id="news"></div></div>
+    <div data-pane="chat:week" hidden><div class="wk" id="week"></div></div>
+   </section>
+
+<style>
+.tc{display:block;width:100%;text-align:start;background:var(--p);border:1px solid var(--ln);border-radius:22px;padding:14px;margin-bottom:12px}
+.tc .top{display:flex;align-items:center;gap:12px}
+.tk{width:46px;height:46px;border-radius:50%;background:#1b2b58;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:18px;flex:none}.tk{position:relative;overflow:hidden}.tk img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14%;border-radius:50%;background:#fff;opacity:0;transition:opacity .2s}.tk img.fav{padding:20%}.tk.hl img{opacity:1}.tk.hl{border-width:2px;box-shadow:0 0 0 3px rgba(79,209,232,.08)}.tk.tkf{border:0;background:none}.fut .tk svg,.fut .ml svg{width:auto;height:auto;margin:0}.tape .tr2 .ml{padding:0;margin-inline-end:6px}.ml{display:inline-flex;width:18px;height:18px;border-radius:50%;overflow:hidden;background:#fff;vertical-align:-4px;margin-inline-end:5px;flex:none}.ml img{width:100%;height:100%;object-fit:contain;padding:2px}.ml svg{display:block}#adm:not([hidden]){display:inline-flex}#adm[hidden]{display:none!important}.addTop{min-height:40px;padding:0 16px;border-radius:999px;background:linear-gradient(140deg,var(--aq),var(--mi));color:#06101f;font-weight:800;font-size:15px;flex:none}
+.back{width:40px;height:40px;border-radius:50%;background:#13214a;border:1px solid var(--ln);color:var(--ink);font-size:20px;flex:none}
+.pcard{display:flex;align-items:center;gap:14px;border-radius:24px;padding:18px;background:radial-gradient(300px 140px at 0% 0%,rgba(79,209,232,.22),transparent 70%),#101c3c;border:1px solid #2a4080}
+.pcard .av2{width:58px;height:58px;border-radius:50%;border:2px solid var(--aq);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:24px;color:var(--aq);background:#0b1633;flex:none}
+.sec{font-size:14px;font-weight:800;color:var(--mut);margin:22px 4px 8px}
+.lst{border-radius:22px;background:var(--p);border:1px solid var(--ln);overflow:hidden}
+.lst>button{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;text-align:start;border-bottom:1px solid var(--ln);background:none;color:inherit}
+.lst>button:last-child{border-bottom:0}
+.lst .ic{width:44px;height:44px;border-radius:50%;border:1.5px solid #3a5aa0;display:flex;align-items:center;justify-content:center;color:var(--aq);flex:none}
+.lst .ic svg{width:22px;height:22px}
+.lst b{display:block;font-size:17px}.lst small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.lst .chev{color:var(--mut);font-size:18px}
+.lst .badge{min-width:22px;height:22px;border-radius:11px;background:var(--co);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.lst .out b{color:var(--co)}
+.thread{display:grid;gap:8px;max-height:46vh;overflow:auto;padding:4px 0}
+.thread .q{justify-self:start;max-width:85%;background:#173a6b;border-radius:16px 16px 16px 4px;padding:9px 12px}
+.thread .a{justify-self:end;max-width:85%;background:#20304f;border:1px solid #2f4677;border-radius:16px 16px 4px 16px;padding:9px 12px}
+.thread time{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.sy{font-family:var(--fd);font-size:19px;letter-spacing:.5px;direction:ltr;unicode-bidi:isolate}
+.thumb{display:block;width:100%;height:auto;aspect-ratio:340/120;margin:12px 0 8px;border-radius:12px;background:#0a1430}
+.kv3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mut)}
+.kv3 b{display:block;font-family:var(--fd);font-weight:400;font-size:15px;color:var(--ink)}
+</style>
+   <section class="scr" id="s-trades" aria-label="עסקאות">
+    <div class="hd"><h2 style="flex:1">עסקאות המנהל</h2><button class="me meB" data-go="me" aria-label="האזור האישי שלי">א</button></div>
+    <div class="mut" style="font-size:14px;margin:-8px 0 12px">העסקאות של Asher5690 · כל עסקה עם גרף</div>
+    <div id="tradesBody"></div>
+   </section>
+
+<style>
+.hero{position:relative;border-radius:24px;overflow:hidden;padding:18px;background:radial-gradient(260px 160px at 85% 0%,rgba(79,209,232,.45),transparent 70%),radial-gradient(240px 160px at 0% 100%,rgba(70,227,167,.3),transparent 70%),#101c3c;border:1px solid #24366a;text-align:start;width:100%;display:block}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mi),var(--aq))}
+.vids{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px}
+.vids::-webkit-scrollbar{display:none}
+.vd{flex:none;width:128px;scroll-snap-align:start;text-align:start}
+.vd .po{position:relative;display:block;width:128px;height:200px;border-radius:16px;overflow:hidden;border:1px solid var(--ln);background:#0f1a36}
+.vd img{width:100%;height:100%;object-fit:cover;display:block}
+.vd .pl{position:absolute;inset:auto 8px 8px auto;width:32px;height:32px;border-radius:50%;background:rgba(6,16,31,.7);display:flex;align-items:center;justify-content:center}
+.vd .ok{position:absolute;top:8px;inset-inline-start:8px}
+.vd b{display:block;font-size:13px;line-height:1.3;margin-top:6px;font-weight:700}
+.trk{display:flex;align-items:center;gap:12px;background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:12px;width:100%;text-align:start}
+.trk .ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+</style>
+   <section class="scr" id="s-academy" aria-label="אקדמיה">
+    <div class="hd"><h2>אקדמיה</h2><span class="mut" style="font-size:14px;flex:1" id="acProg"></span><button class="me meB" data-go="me" aria-label="האזור האישי שלי">א</button></div>
+    <button class="hero" id="contBtn"></button>
+    <div class="lbl"><i style="background:var(--mi)"></i>שיעורים קצרים · פתוח לכולם</div>
+    <div class="vids" id="vids"></div>
+    <div class="lbl"><i style="background:var(--aq)"></i>מסלולים</div>
+    <div style="display:grid;gap:10px" id="tracks"></div>
+   </section>
+
+<style>
+.kz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.kz div{border-radius:12px;padding:8px;text-align:center;background:var(--p);border:1px solid var(--ln);font-size:12px;color:var(--mut)}
+.kz div b{display:block;font-family:var(--fd);font-weight:400;font-size:14px;color:var(--ink)}
+.kz div.on{border-color:var(--mi);background:rgba(70,227,167,.1)}
+.fut{display:grid;gap:12px}
+.fut svg{display:block;width:100%;height:70px;margin:8px 0}
+.lad{display:grid;gap:4px;margin-top:6px}
+.lad div{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:5px 8px;border-radius:9px;background:#0b1530}
+.lad div.now{background:rgba(79,209,232,.15);color:var(--aq);font-weight:700}
+.ai{display:flex;flex-direction:column;gap:10px}
+.sug{display:flex;gap:8px;flex-wrap:wrap}
+.sug button{border:1px solid #24366a;background:var(--p);border-radius:99px;padding:8px 12px;font-size:14px;color:#cfe0ff;min-height:40px}
+</style>
+   <section class="scr" id="s-bot" aria-label="בוט">
+    <div class="hd"><h2>הבוט</h2><span style="flex:1"><span class="chip cg">חוזים קודם</span></span><button class="me meB" data-go="me" aria-label="האזור האישי שלי">א</button></div>
+    <div class="seg" data-seg="bot"><button aria-pressed="true" data-v="fut">בוט חוזים</button><button aria-pressed="false" data-v="ai">שאל את ה-AI</button></div>
+    <div data-pane="bot:fut" id="botFut"></div>
+    <div data-pane="bot:ai" hidden><div class="ai" id="aiBox"></div>
+     <form class="comp" id="aiForm"><label for="aiIn" style="position:absolute;width:1px;height:1px;overflow:hidden">שאלה</label><input id="aiIn" autocomplete="off" placeholder="שאלו על ICT, וייקוף, סיכון…"><button class="send" aria-label="שליחת שאלה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06101f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4L9 15"/><path d="M20 4l-6 16-3-7-7-3z"/></svg></button></form>
+    </div>
+   </section>
+
+<style>
+.port{border-radius:24px;padding:16px;background:radial-gradient(260px 160px at 100% 0%,rgba(79,209,232,.3),transparent 70%),#101c3c;border:1px solid #24366a;margin-bottom:12px}
+.port .big{font-family:var(--fd);font-size:34px;line-height:1.1;direction:ltr;text-align:right}
+.port .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;font-size:12px;color:var(--mut)}
+.port .row3 b{display:block;font-family:var(--fd);font-weight:400;font-size:17px;color:var(--ink)}
+.flt{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px}
+.flt::-webkit-scrollbar{display:none}
+.flt button{flex:none;border:1px solid #24366a;border-radius:99px;padding:7px 14px;min-height:38px;font-size:14px;font-weight:700;color:var(--mut);background:var(--p)}
+.flt button[aria-pressed=true]{background:#1b2b58;color:var(--ink);border-color:var(--aq)}
+.jr{display:grid;grid-template-columns:auto minmax(0,1fr) 64px auto;gap:10px;align-items:center;background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:11px 12px;width:100%;text-align:start;margin-bottom:8px}
+.jr.s-bot{border-inline-start:3px solid var(--aq)}.jr.s-mine{border-inline-start:3px solid var(--go)}.jr.s-me{border-inline-start:3px solid var(--bl)}
+.jr svg{width:64px;height:30px;display:block}
+.jr .pl{text-align:left;border-radius:8px;padding:2px 4px}
+.add{width:100%;min-height:52px;border-radius:16px;background:linear-gradient(140deg,var(--aq),var(--mi));color:#06101f;font-weight:800;font-size:16px;margin-bottom:12px}
+</style>
+   <section class="scr" id="s-journal" aria-label="יומן">
+    <div class="hd"><h2 style="flex:1">יומן העסקאות</h2><button class="addTop" id="jAdd" aria-label="הוספת עסקה ליומן">+ עסקה</button><button class="me meB" data-go="me" aria-label="האזור האישי שלי">א</button></div>
+    <div class="port" id="port"></div>
+    <div class="flt" id="flt"></div>
+    <div id="jList"></div>
+    <p class="demo" id="jNoteP">היומן פרטי: כל חבר רואה רק את העסקאות שהוא הוסיף.</p>
+   </section>
+   <section class="scr" id="s-me" aria-label="האזור האישי">
+    <div class="hd"><button class="back" data-back="1" aria-label="חזרה">→</button><h2 style="flex:1">האזור האישי</h2></div>
+    <div id="meBody"></div>
+   </section>
+  </div>
+
+<style>
+.nav{position:absolute;bottom:0;inset-inline:0;z-index:5;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;background:rgba(18,29,61,.9);backdrop-filter:blur(12px);border:1px solid #22325f;border-radius:26px;padding:6px}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);font-size:11px;font-weight:700;min-height:50px}
+.nav button[aria-current=page]{color:var(--aq)}
+.nav .mid span{width:54px;height:54px;margin-top:-26px;border-radius:18px;transform:rotate(45deg);background:linear-gradient(140deg,var(--aq),var(--mi));display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(79,209,232,.35)}
+.nav .mid[aria-current=page] span{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--aq)}
+.nav .mid svg{transform:rotate(-45deg)}
+.sheet{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgba(2,6,16,.6);opacity:0;pointer-events:none;transition:opacity .22s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .in{width:100%;max-height:92%;overflow-y:auto;background:#101b3a;border-top:1px solid #24366a;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(30px);transition:transform .22s}
+.sheet.on .in{transform:none}
+.grab{width:42px;height:5px;border-radius:3px;background:#2a3a6a;margin:0 auto 14px}
+.btn{width:100%;min-height:50px;border-radius:16px;font-weight:800;font-size:16px;margin-top:12px}
+.b1{background:linear-gradient(140deg,var(--aq),var(--mi));color:#06101f}.b2{background:#1b2b58;color:var(--ink)}
+.lock{text-align:center;padding:26px 18px;border-radius:22px;background:radial-gradient(240px 140px at 50% 0%,rgba(79,209,232,.25),transparent 70%),var(--p);border:1px solid #24366a}
+.lock h3{font-size:21px;margin:10px 0 6px}
+.lock p{margin:0;color:#b9c6e6;font-size:15px}
+.f{display:grid;gap:6px;margin-top:10px}
+.f label{font-size:13px;color:var(--mut)}
+.f input,.f textarea{width:100%;min-height:46px;border-radius:12px;background:#0b1530;border:1px solid #24366a;padding:10px 12px;font-size:16px;color:var(--ink)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{border:1px solid #24366a;border-radius:99px;padding:8px 12px;min-height:40px;font-size:14px;background:#0b1530}
+.pick button[aria-pressed=true]{background:#1b2b58;border-color:var(--aq);color:var(--aq)}
+video{width:100%;max-height:62vh;border-radius:18px;background:#000;display:block}
+.bigc{display:block;width:100%;height:auto;aspect-ratio:360/260;border-radius:16px;background:#0a1430;margin:12px 0}
+.tvf{width:100%;height:320px;border:0;border-radius:16px;margin:12px 0;display:block}
+.g4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g4 div{background:#0b1530;border-radius:14px;padding:10px;text-align:center}
+.g4 span{display:block;font-size:12px;color:var(--mut)}
+.g4 b{font-family:var(--fd);font-weight:400;font-size:17px}
+</style>
+  <nav class="nav" aria-label="לשוניות"><div>
+   <button data-go="chat" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>צ'אט</button>
+   <button data-go="trades"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 17l5-6 4 4 9-9"/></svg>עסקאות</button>
+   <button data-go="academy" class="mid"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#06101f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span>אקדמיה</button>
+   <button data-go="bot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>בוט</button>
+   <button data-go="journal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>יומן</button>
+  </div></nav>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="פרטים"><div class="in"><div class="grab"></div><div id="sb"></div><button class="btn b2" id="sx">סגירה</button></div></div>
+ </div>
+</div>
+
+<script src="config.js"></script>
+<script>window.APP_CONFIG=window.APP_CONFIG||{}</script>
+<script type="application/json" id="data">{"updated": "10.12, 19:00", "spark": {"gold": [3806.5, 3800, 3803.9, 3806.2, 3807.9, 3796.9, 3793.6, 3811.5, 3799.7, 3794, 3793, 3792.2, 3787.9, 3786.4, 3783.6, 3775.4, 3786.3, 3769.6, 3776.9, 3801.9, 3806.3, 3780.6, 3777.4, 3794.3, 3800.3, 3806.7, 3805.5, 3802.1, 3801.4, 3804, 3817.7, 3823.1, 3811.3, 3805.6, 3810.7, 3815.4, 3876.7, 3858.8, 3847.3, 3840, 3784.5, 3804.5, 3801.1, 3819, 3804.1, 3807.1, 3788.5, 3793.1, 3783.4, 3801.3, 3804.4, 3799.5, 3806.1, 3788.8, 3758.2, 3760.3], "nq": [26700.3, 26683.3, 26644.8, 26603, 26693.5, 26676.8, 26588, 26624.8, 26515.8, 26584.8, 26707, 26672.8, 26702.5, 26716, 26685.3, 26582.5, 26611.8, 26643.5, 26436, 26462, 26435.8, 26443, 26429, 26506, 26507, 26430.8, 26485.5, 26440.8, 26553.3, 26604, 26869.5, 26864, 26732.8, 26724.8, 26803.5, 26729.3, 26885.3, 26928, 27000, 26808, 26436.8, 26598, 26593.8, 26633, 26598.3, 26657.3, 26594.8, 26538.5, 26560.8, 26634.5, 26664.3, 26666.3, 26543.5, 26931, 26359, 26375]}, "futures": [{"id": "nq", "name": "נאסד״ק 100", "sym": "NQ / MNQ", "price": "26,375", "chg": -2.1, "note": "נדחה מ-27,031 אחרי מדד המחירים ושבר את 26,330", "levels": [["27,058", "שיא תגובת הפד"], ["26,822", "התנגדות"], ["26,640", "קו החזרה"], ["26,375", "עכשיו", 1], ["26,330", "שפל אחר הצהריים"], ["26,208", "יעד"]], "main": "השפל של 26,330 נשבר (עד 26,273). היעד הבא 26,208.", "alt": "חזרה מעל 26,640 מחזירה את 26,822."}, {"id": "gold", "name": "זהב", "sym": "GC", "price": "3,760.3", "chg": -2.6, "note": "ירד אחרי הפד והאינפלציה, נוגע בשפל של היום", "levels": [["3,881", "שיא תגובת הפד"], ["3,826", "התנגדות"], ["3,806", "קו החזרה"], ["3,760", "עכשיו", 1], ["3,750", "שפל היום"], ["3,700–3,730", "אזור FVG"]], "main": "סגירת שעה מתחת ל-3,750 פותחת את 3,740 ואת אזור ה-FVG ב-3,700–3,730.", "alt": "חזרה מעל 3,806 מחזירה את 3,826."}], "pending": ["BANC שורט 16.15", "FNB שורט 16.60", "BIIB לונג 276", "TENB לונג 53.40", "BAH לונג 92.50", "DG לונג 130.60"], "chat": [{"t": "day", "text": "היום"}, {"t": "an", "who": "Asher5690", "time": "18:26", "title": "זהב · עדכון ערב", "price": "3,760.3", "chg": -2.6, "spark": "gold", "main": "מתחת ל-3,750 ← 3,730", "alt": "מעל 3,806 ← 3,826"}, {"t": "sys", "time": "16:30", "text": "הבוט פתח את AHR לונג ב-60.80 · סטופ 59 · יעד 66.20"}, {"t": "msg", "who": "דניאל", "time": "18:40", "text": "מישהו נכנס ל-MDB בשורט? הבוט פתח ב-276", "sample": 1}, {"t": "msg", "who": "Asher5690", "time": "18:44", "text": "קידום סטופ ב-TTWO ל-206"}, {"t": "an", "who": "Asher5690", "time": "18:50", "title": "נאסד״ק · עדכון ערב", "price": "26,375", "chg": -2.1, "spark": "nq", "main": "מתחת ל-26,330 ← 26,208", "alt": "מעל 26,640 ← 26,822"}, {"t": "msg", "who": "מיכל", "time": "18:52", "text": "תודה על הרמות, 26,330 נשבר בדיוק", "sample": 1}], "news": [{"c": "aq", "ic": "FED", "title": "הפד העלה את הריבית ל-4.00%–4.25%", "text": "ההעלאה השנייה השנה, פה אחד 12 מול 0. התחזיות של חברי הוועדה מראות לפחות שתי העלאות נוספות ב-2027.", "src": "Reuters, Al Jazeera · 9.12"}, {"c": "co", "ic": "CPI", "title": "מדד המחירים: 3.7% בשנה, ליבה 2.9%", "text": "המדד ירד ב-0.1% בחודש בזכות הדלק, אבל הליבה עלתה 0.2%. בדיוק לפי התחזית.", "src": "CNBC, BLS · 10.12"}, {"c": "mi", "ic": "AVGO", "title": "Broadcom היכתה את התחזיות", "text": "הכנסות של 35.4 מיליארד דולר ברבעון, עלייה של 97%, ותחזית של 38.7 מיליארד לרבעון הבא.", "src": "Broadcom, Benzinga · 9.12"}, {"c": "co", "ic": "NVDA", "title": "Nvidia הגישה את הדוח הרבעוני באיחור", "text": "בדוח נחשפה חקירה של ה-SEC. המניה ב-127.5 דולר, ירידה של 18% מתחילת דצמבר.", "src": "CNBC, TradingView · 10.12"}, {"c": "co", "ic": "SPX", "title": "וול סטריט נפתחה בירידה", "text": "ה-S&P 500 ירד בפתיחה ב-0.7% והנאסד״ק ב-0.8%, אחרי שהאינפלציה חיזקה את ההימור על העלאות נוספות.", "src": "Reuters · 10.12"}], "week": {"title": "סקירה שבועית · 7–10.12", "market": ["הפד העלה את הריבית ל-4.00%–4.25% ורמז על עוד העלאות ב-2027", "מדד המחירים לנובמבר: 3.7% בשנה, ליבה 2.9%, לפי הצפי", "Nvidia ירדה 18% מתחילת דצמבר; Broadcom היכתה תחזיות עם צמיחה של 97%", "הזהב עלה ביום הפד עד 3,881 וירד עד 3,747.8; נאסד״ק נדחה מ-27,058 ושבר את 26,330"], "next": [["ג׳ 15.12 · 15:30", "מדד מחירי היצרן (PPI)"], ["ד׳ 16.12 · 15:30", "מכירות קמעונאיות"], ["ה׳ 17.12", "החלטות ריבית: הבנק האירופי ובנק אנגליה"], ["ו׳ 18.12", "החלטת ריבית ביפן ופקיעת חוזים רבעונית"], ["השבוע", "דוחות: Oracle, Micron, Nike, Accenture"]], "trades": ["בוט: SN הגיעה ליעד (+2R); DLTR ו-BOX חצי ב-TP1 וחצי בכניסה (+0.5R כל אחת); MWH, COIN ו-ELVN בסטופ (−1R כל אחת)", "בוט: נפתחו AHR ו-AXTA בלונג ו-MDB בשורט", "העסקאות של Asher5690: TTWO ו-CHKP פתוחות, BITX בטווח ארוך"], "levels": {"gold": [["התנגדות", "3,826 / 3,881"], ["קו החזרה", "3,806"], ["תמיכה", "3,750"], ["אזור FVG", "3,700–3,730"]], "nq": [["התנגדות", "26,822 / 27,058"], ["קו החזרה", "26,640"], ["תמיכה", "26,330"], ["יעד", "26,208"]]}}, "lessons": [["01", "5 סימנים שאתה סוחר מתוך רגש"], ["03", "מה זה סטופ לוס? 3 דברים"], ["04", "4 טעויות שכל מתחיל עושה בגרף"], ["05", "מה זה FVG? בשלושה שלבים"], ["06", "מה זה נזילות בגרף?"], ["07", "תמיכה והתנגדות: 3 כללים"], ["08", "יומן מסחר: 4 דברים לרשום"], ["09", "שגרת בוקר של סוחר"], ["10", "מה זה יחס סיכוי-סיכון?"]], "tracks": [{"t": "ICT מאפס", "d": "נזילות, FVG, שבירת מבנה, OTE", "c": "mi", "ic": "M6 4v16M6 8H4v6h2M12 6v14M12 10h-2v5h2M18 3v15M18 6h-2v7h2"}, {"t": "ICT על חוזים: NQ וזהב", "d": "איך הבוט קורא את החוזים, חלונות זמן, MNQ", "c": "aq", "ic": "M3 17l5-6 4 4 9-9"}, {"t": "וייקוף", "d": "ספרינג, SOS, LPS ושלבי השוק", "c": "go", "ic": "M3 18c3 0 3-8 6-8s3 5 6 5 3-9 6-9"}, {"t": "ניהול סיכונים", "d": "יחס 1:3, סטופ וגודל פוזיציה", "c": "co", "ic": "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"}, {"t": "פסיכולוגיה של מסחר", "d": "משמעת, פחד וחמדנות", "c": "bl", "ic": "M12 4a5 5 0 1 0 0 10a5 5 0 1 0 0-10M9 21h6M10 17h4"}], "ohlc": {"TTWO": "196.23,196.43,191.58,193.39;192.1,194.34,183.86,190.17;191.01,196,190.34,192.1;193.5,197.43,192.96,194.99;199.22,213,197.95,208.9;214.87,218.78,207.1,213.36;210.63,217.7,209.72,214.87;216.26,217,206.36,207.4;218.25,229.46,214.29,224.64;227.49,237.41,225.21,231.31;232.16,232.99,223.16,226.95;230.28,233.33,226.68,227.82;233.82,235.94,212.15,213.47;215.69,220.13,201.66,203.93;212.64,222.65,210.5,216.61;214.73,225.69,208.2,208.65;209.5,218.69,200.01,210;209.71,214.36,202.75,209.36;208.92,226.26,206.54,220.41;218.89,227.99,214.15,227.34;227.58,232.1,226.61,230.22;231.1,238.34,227.11,237.61;238.49,243.1,235.52,240.78;244.53,244.53,236.61,240.29;236.24,236.77,226.16,229.2;229.41,234.17,227.28,232.38;232.94,237.71,229.44,232.03;232.06,239.03,231.39,237.24;239.44,244.81,237.49,240.51;236.74,236.8,224.4,224.93", "CHKP": "148.24,154.2,148,153.5;155,155.1,148.01,152.11;148.1,148.77,140.86,141.5;141.28,144.53,138.41,142.28;142.64,149.67,141.5,147.41;147.41,152.99,144.64,148.18;147.71,147.95,143.81,144.17;143.81,146.64,143.09,143.96;142.8,145.32,140.4,144.57;145.82,147.2,145,146.58;146.23,148.9,143.44,147.49;148.91,149.1,145.53,147.18;147,150.09,146.28,147.74;146.41,149.43,143.81,148.39;149.63,156.11,148.64,154.03;155.36,159,154.36,155.5;155.26,158.38,153.61,154.88;154.64,159.84,154,159.25;159.92,165.06,159.2,159.34;158.4,164.48,157.02,163.77;163,168.9,160.76,168.57;168.57,170.57,167.75,169.06;165.47,168.33,164.1,165.22;165,165.66,159.47,162.77;163.75,177.29,163.75,176.28;177.85,183.33,177.79,181.75;185.4,185.99,177.61,177.84;178,185.12,177.9,181.46;179.62,181.59,174.92,175.39;174.56,177.43,172.35,172.35", "BITX": "17.67,18.5,17.5,17.99;16.31,16.7,15.9,16.16;16.54,16.7,16.08,16.1;16.3,16.64,16.27,16.61;16.81,18.06,16.8,17.56;17.29,17.35,15.53,15.81;15.52,15.75,15.21,15.65;15.1,15.52,14.98,15.24;14.76,15.19,14.35,14.8;14.67,15.19,14.61,15.15;13.99,14.15,13.73,13.84;12.94,13.06,12.52,12.85;11.22,11.66,11.06,11.42;11.35,11.54,10.79,11.03;11,11.02,10.38,10.54;10.97,11,10.24,10.36;10.36,10.38,8.91,9.13;11,11,9.87,9.99;9.72,9.8,9.35,9.52;8.99,9.71,8.72,9.67;10,10.01,9.18,9.54;9.27,9.41,8.87,9.03;9.7,9.98,9.61,9.71;9.37,9.61,9.3,9.45;7.25,7.98,6.74,7.2;7,7.08,5.82,6.16;5.6,6.05,5.49,5.91;5.85,5.94,5.51,5.85;6.35,6.72,6.25,6.51;6.02,6.11,5.71,5.8", "RKLB": "57.76,61.13,57.63,59.1;55.71,57.55,53.19,54.73;55.08,55.08,50.68,52.07;53.1,54.94,52.9,54.43;54.6,55.31,50.41,52.37;50.58,50.83,43.89,45.99;48.28,53.1,46.51,53.07;54.3,59.69,53.01,58.86;54.99,63.77,54.96,62.71;64.29,68.26,63.2,66.15;63.82,66.7,63.69,64.07;63.7,64.46,59.76,61.53;59.65,61.9,57.16,57.37;57.44,58.6,53.42,55.05;55.98,56.36,52.89,53.07;55.21,56.83,50.45,50.99;49.75,50.67,45.1,45.42;52.16,52.22,48.28,49.63;48.32,48.81,44.57,45.98;43.89,48.16,42.12,47.02;49.5,50.95,47.47,50.88;51.56,55.07,51,54.27;55.03,58.9,54.78,58.19;57.1,59.65,56.85,58.56;58.86,61.44,58.45,60.13;58.7,60.09,55.83,55.93;54.8,56.81,52.91,54.49;55.18,57.45,53.65,57.14;57.54,59.55,56.71,58.06;57.66,59.82,57.02,57.31", "NVTS": "9.09,9.4,8.94,9.2;8.5,8.73,8.12,8.48;8.57,8.74,7.91,7.93;8.26,8.95,8.2,8.56;9.37,9.55,8.52,9.33;8.75,8.87,7.47,7.86;8.42,8.67,8.09,8.61;8.76,9.77,8.6,9.58;9.28,9.7,9.09,9.38;9.95,10.4,9.79,10.07;9.41,10.06,9.35,9.56;9.44,9.45,8.68,8.95;8.46,8.46,7.81,7.88;8.03,8.04,7.39,7.6;7.83,7.98,7.21,7.3;7.59,7.92,7.16,7.17;6.91,6.95,6.03,6.08;7.34,7.71,7.18,7.33;7.01,7.01,6.33,6.51;6.11,6.94,5.83,6.8;7.27,7.3,6.82,7.26;7.42,7.72,7.31,7.46;7.72,8.48,7.62,8.34;8.04,8.33,8,8.25;8.33,9.03,8.27,8.74;8.16,8.55,8.01,8.09;7.7,7.8,7.34,7.37;7.47,7.48,7.04,7.09;7.08,7.36,6.95,7.33;7.07,7.35,6.87,7.02", "AHR": "52.14,53.12,51.56,52.94;53.47,54.2,52.98,53.52;53.62,54.12,52.98,53.79;53.49,55.16,53.49,54.93;55.69,56.45,54.8,56.37;56.34,56.71,55.51,56.04;56.9,58.06,56.26,57.91;58.35,59.22,57.88,58.96;58.79,59.53,58.07,59.39;59.17,59.55,59.03,59.23;59.33,59.49,58.49,58.64;58.97,59,57.54,57.78;57.99,58.57,57.8,58.07;57.56,57.96,57.18,57.94;57.48,58.97,57.08,58.55;58.28,58.64,57.6,57.61;57.8,58.57,57.34,57.56;57.75,58.7,57.22,58.56;58.27,59.95,57.92,59.75;59.95,60.69,59.5,60.24;60.22,60.46,59.96,60.3;60.37,60.69,59.14,59.15;59.04,59.25,58.04,58.19;58.6,59.51,58.29,59.34;59.22,60.77,59.16,60.65;61.6,62.48,61.25,61.99;63.09,63.09,61.89,62.28;61.84,62.2,61.65,62.03;61.83,61.83,60.83,61.1;61.01,61.76,60.27,60.85", "AXTA": "33.61,34.47,33.44,33.61;33.9,34.26,33.52,34.07;35.28,36.21,35.06,35.84;35.66,35.88,35.2,35.2;36.42,37.53,36.42,37.45;37.62,37.91,35.97,36.34;35.48,36.68,35.29,36.45;37.32,38.06,37.22,37.53;37.42,37.74,37.15,37.38;37.15,37.22,36.89,37.07;37.01,37.35,36.4,36.41;36.5,36.67,36.26,36.56;36.44,36.59,35.88,36.1;35.72,36.28,35.52,35.9;35.54,36.67,35.54,36.46;35.63,35.85,34.87,34.88;34.38,34.97,33.97,34.11;35.04,35.57,34.86,35.48;34.87,35.28,34.67,35.24;34.95,36.09,34.85,36.06;36.38,36.73,36.13,36.7;37.35,37.49,36.9,37.33;37.48,37.8,37.09,37.75;37.71,38.15,37.54,37.95;38.51,38.78,38.21,38.43;38.95,39.52,38.75,39.18;39.39,39.47,38.69,38.96;38.7,38.94,38.23,38.5;38.4,39.06,38.23,39.01;38.06,38.19,37.3,37.49", "MDB": "375.96,395,372.61,384.95;370.81,371.49,341.16,352.96;351.55,352.06,329.52,330.43;329.83,339.87,326.87,335.37;332.05,338.54,321.82,328.38;319.21,319.69,296.54,304.59;317.52,322,306,312.83;313.7,331.59,312.11,327.37;327.42,337.43,318.66,331.98;346.44,346.44,335.5,338.12;330.05,341.65,322.21,339.78;341.8,341.8,325.95,334.2;326.04,330.33,315.96,316.92;317,319.44,291.73,298.63;304.32,309.13,297.7,306.71;320.73,330.99,295.93,297.01;290.84,300.58,281.73,285.9;310,317,301.04,312.69;307.53,315,305.01,308.5;293.6,315.26,287.79,313.53;320.48,321.67,312.06,320.12;326.22,333.72,321.6,327.89;326.94,337.46,324.49,336;295.41,304,270.25,270.88;268.51,271.68,258.19,260.02;258.84,271.16,254.55,260.09;257.57,265.23,256.09,257.13;257.76,269.3,257.76,268.58;264.54,276,264.31,270.65;267.91,277.21,260.4,261.01"}, "asOf": "10.12 · 20:05", "live": {"enabled": false, "finnhubKey": "", "note": "נתונים חיים נדלקים כשהאפליקציה עולה בשרת שלך"}, "positions": [{"id": "m-ttwo", "src": "mine", "kind": "open", "sym": "TTWO", "tv": "NASDAQ:TTWO", "name": "Take-Two", "side": "long", "date": "15.11", "entry": 228, "stop": 206, "target": 285, "last": 224.93, "prev": 240.51, "note": "כניסה ב-225 והוספה ב-231 (ממוצע 228). הסטופ קודם מ-183 ל-206."}, {"id": "m-chkp", "src": "mine", "kind": "open", "sym": "CHKP", "tv": "NASDAQ:CHKP", "name": "Check Point", "side": "long", "date": "27.11", "entry": 166, "stop": 145, "last": 172.35, "prev": 175.39, "note": "יעד פתוח."}, {"id": "m-bitx", "src": "mine", "kind": "long", "sym": "BITX", "tv": "CBOE:BITX", "name": "Bitcoin 2x ETF", "side": "long", "date": "27.11", "entry": 9.59, "last": 5.8, "prev": 6.51, "note": "טווח ארוך, בלי סטופ. גודל פוזיציה קטן."}, {"id": "m-rklb", "src": "mine", "kind": "closed", "sym": "RKLB", "tv": "NASDAQ:RKLB", "name": "Rocket Lab", "side": "long", "date": "27.11", "entry": 44, "stop": 40, "target": 55, "exit": 55, "how": "יעד", "last": 57.31, "prev": 58.06}, {"id": "m-nvts", "src": "mine", "kind": "closed", "sym": "NVTS", "tv": "NASDAQ:NVTS", "name": "Navitas", "side": "long", "date": "1.12", "entry": 8.15, "stop": 7, "exit": 7, "how": "סטופ", "last": 7.02, "prev": 7.33}, {"id": "b-mdb", "src": "bot", "kind": "open", "sym": "MDB", "tv": "NASDAQ:MDB", "name": "MongoDB", "side": "short", "date": "10.12", "entry": 276, "stop": 299, "target": 207, "last": 261.01, "prev": 270.65, "note": "וייקוף SOW/LPSY · ציון 8/10"}, {"id": "b-ahr", "src": "bot", "kind": "open", "sym": "AHR", "tv": "NYSE:AHR", "name": "American Healthcare REIT", "side": "long", "date": "10.12", "entry": 60.8, "stop": 59, "target": 66.2, "last": 60.85, "prev": 61.1, "note": "וייקוף SOS/LPS · ציון 7/10"}, {"id": "b-axta", "src": "bot", "kind": "open", "sym": "AXTA", "tv": "NYSE:AXTA", "name": "Axalta", "side": "long", "date": "10.12", "entry": 38.1, "stop": 36.9, "target": 41.7, "last": 37.49, "prev": 39.01, "note": "וייקוף SOS/LPS · ציון 7/10"}, {"id": "b-sn", "src": "bot", "kind": "closed", "sym": "SN", "name": "SharkNinja", "side": "long", "date": "7.12", "entry": 241, "exit": 266.2, "how": "יעד · +2R"}, {"id": "b-dltr", "src": "bot", "kind": "closed", "sym": "DLTR", "name": "Dollar Tree", "side": "long", "date": "9.12", "entry": 145.1, "exit": 145.1, "how": "חצי ב-TP1, חצי בכניסה · +0.5R"}, {"id": "b-box", "src": "bot", "kind": "closed", "sym": "BOX", "name": "Box", "side": "long", "date": "9.12", "entry": 48.3, "exit": 48.3, "how": "חצי ב-TP1, חצי בכניסה · +0.5R"}, {"id": "b-coin", "src": "bot", "kind": "closed", "sym": "COIN", "name": "Coinbase", "side": "short", "date": "9.12", "entry": 98, "exit": 104.5, "how": "סטופ · −1R"}, {"id": "b-mwh", "src": "bot", "kind": "closed", "sym": "MWH", "name": "MWH", "side": "long", "date": "8.12", "entry": 29.3, "exit": 27.6, "how": "סטופ · −1R"}, {"id": "b-elvn", "src": "bot", "kind": "closed", "sym": "ELVN", "name": "Enliven", "side": "long", "date": "10.12", "entry": 52.8, "exit": 49.4, "how": "סטופ · −1R"}]}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const CFG=window.APP_CONFIG||{};const HOSTED=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);let sb=null,user=null,prof=null;const isAdmin=()=>!!(prof&&prof.role==='admin');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fx=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:n<100?2:2,maximumFractionDigits:2});
+const sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1)+'%';
+const C={aq:'var(--aq)',mi:'var(--mi)',co:'var(--co)',go:'var(--go)',bl:'var(--bl)'};
+const ld=(k,d)=>{try{const v=localStorage.getItem('vip.'+k);return v?JSON.parse(v):d}catch(_){return d}};
+const sv=(k,v)=>{try{localStorage.setItem('vip.'+k,JSON.stringify(v))}catch(_){}};
+let tier=ld('tier','vip'),mine=ld('chat',[]),manual=ld('manual',[]),watched=new Set(ld('watched',[]));
+const P=D.positions;
+const OH={};for(const k in D.ohlc)OH[k]=D.ohlc[k].split(';').map(r=>r.split(',').map(Number));
+const px={};P.forEach(p=>{if(p.last!=null)px[p.sym]=p.last});
+const vip=()=>tier==='vip';
+const lockHTML=w=>`<div class="lock"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#4fd1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3>${esc(w)} פתוח לחברי VIP</h3><p>הצטרפות ל-VIP פותחת את העסקאות, בוט החוזים, הסקירה השבועית, כל האקדמיה ובוט ה-AI.</p><button class="btn b1" data-up="1">הצטרפות ל-VIP</button></div>`;
+const avc=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `background:hsl(${h} 55% 28%);color:hsl(${h} 90% 80%)`};
+const WHO={mine:['שלי','w-mine'],bot:['בוט','w-bot'],me:['הוספתי','w-me']};
+const who=s=>`<span class="who ${WHO[s][1]}">${s==='bot'?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/></svg>':''}${WHO[s][0]}</span>`;
+const dir=p=>p.side==='short'?-1:1;
+const cur=p=>p.kind==='closed'?p.exit:(px[p.sym]??p.last);
+const plp=p=>dir(p)*(cur(p)-p.entry)/p.entry*100;
+let amt=Number(localStorage.getItem('vip.amt'))||1000;
+const usd=p=>p.qty?dir(p)*(cur(p)-p.entry)*p.qty:amt*plp(p)/100;
+const $f=v=>(v<0?'−':'+')+'$'+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<100?2:0});
+const day=p=>p.prev?(cur(p)-p.prev)/p.prev*100:null;
+
+function spark(vals,stroke,W=300,H=60){const lo=Math.min(...vals),hi=Math.max(...vals),r=hi-lo||1;const d=vals.map((v,i)=>(i?'L':'M')+(W*i/(vals.length-1)).toFixed(1)+' '+(3+(H-6)*(hi-v)/r).toFixed(1)).join(' ');return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W} ${H} L0 ${H} Z" fill="${stroke}" opacity=".12"/><path d="${d}" fill="none" stroke="${stroke}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
+function candles(p,W,H,big){const b=OH[p.sym];if(!b)return '';const lv=[['כניסה',p.entry,'#4fd1e8'],['סטופ',p.stop,'#ff7e7e'],['יעד',p.target,'#46e3a7']].filter(x=>typeof x[1]==='number');
+ const c=cur(p),vals=[...b.flatMap(x=>[x[1],x[2]]),...lv.map(x=>x[1])];let lo=Math.min(...vals),hi=Math.max(...vals);const pd=(hi-lo)*.06;lo-=pd;hi+=pd;
+ const R=big?86:46,T=6,B=6,n=b.length,X=i=>(W-R)*(i+.5)/n,Y=v=>T+(H-T-B)*(hi-v)/(hi-lo),bw=Math.max(2,(W-R)/n*.62);
+ let g='';lv.forEach(([t,v,k])=>{const y=Y(v),hit=Math.abs(y-Y(c))<(big?18:14),lab=(big?t+' ':'')+fx(v),fs=big?12:10;g+=`<line x1="0" x2="${W-R+2}" y1="${y}" y2="${y}" stroke="${k}" stroke-dasharray="5 4" opacity=".85"/>`+(hit?`<rect x="2" y="${y-fs+1}" width="${lab.length*fs*.58+8}" height="${fs+6}" rx="4" fill="#0d1530"/><text x="6" y="${y+4}" fill="${k}" font-size="${fs}" font-family="Secular One">${lab}</text>`:`<text x="${W-R+6}" y="${y+4}" fill="${k}" font-size="${fs}" font-family="Secular One">${lab}</text>`)});
+ b.forEach(([o,h,l,cl],i)=>{const x=X(i),k=cl>=o?'#46e3a7':'#ff7e7e';g+=`<line x1="${x}" x2="${x}" y1="${Y(h)}" y2="${Y(l)}" stroke="${k}"/><rect x="${x-bw/2}" y="${Math.min(Y(o),Y(cl))}" width="${bw}" height="${Math.max(1,Math.abs(Y(o)-Y(cl)))}" fill="${k}" rx="1"/>`});
+ const yc=Y(c);g+=`<line x1="0" x2="${W-R+2}" y1="${yc}" y2="${yc}" stroke="#eef3ff" stroke-width=".6" opacity=".5"/><rect x="${W-R+2}" y="${yc-9}" width="${R-4}" height="18" rx="5" fill="#eef3ff"/><text x="${W-R+6}" y="${yc+4}" fill="#06101f" font-size="${big?12:10}" font-family="Secular One">${fx(c)}</text>`;
+ return `<svg class="${big?'bigc':'thumb'}" viewBox="0 0 ${W} ${H}" direction="ltr" style="direction:ltr" role="img" aria-label="גרף נרות יומי של ${esc(p.sym)} עם כניסה, סטופ ויעד">${g}</svg>`}
+
+function tapeRender(){if(window.__tvTape)return;const items=[['GOLD','3,760.3',-2.6],['NQ','26,375',-2.1],...P.filter(p=>p.kind!=='closed'&&p.prev).map(p=>[p.sym,fx(cur(p)),day(p)]),['NVDA','127.54',-4.0],['FED','4.00–4.25%',null]];
+ const h=items.map(([s,v,c])=>`<span>${s==='FED'?'':mini(s)}${esc(s)} <b>${esc(v)}</b>${c==null?'':` <span class="${c<0?'dn':'up'}">${sg(c)}</span>`}</span>`).join('');$('tape').innerHTML=h+h}
+function liveBadge(on){$('liveSt').classList.toggle('live',on);$('liveTx').textContent=on?'חי':'עודכן '+D.asOf}
+
+function chat(){const all=ADB?[...D.chat.filter(m=>!m.sample),...artChat()]:[...D.chat,...mine];
+ $('msgs').innerHTML=all.map(m=>{
+  if(m.t==='day')return `<div class="day">${esc(m.text)}</div>`;
+  if(m.t==='sys')return `<button class="sysm" data-pos="b-ahr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4fd1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg><span style="flex:1"><b style="color:var(--aq)">הבוט</b> ${esc(m.text)}</span><span class="mut n" style="font-size:11px">${esc(m.time)}</span></button>`;
+  if(m.t==='an'){if(!vip())return `<div class="sysm" style="margin:0"><span style="flex:1"><b>${esc(m.title)}</b> · ניתוח לחברי VIP</span><button class="chip cb" data-up="1">פתיחה</button></div>`;
+   return `<div class="m"><span class="av" style="background:linear-gradient(140deg,#4fd1e8,#2a7fd4);color:#06101f">A</span><div class="an"><div style="font-size:12px;font-weight:700;color:var(--aq)">${esc(m.who)} · מנהל</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:2px"><h4 style="font-size:17px;display:flex;align-items:center;gap:8px">${logo({sym:m.sym||(m.spark==='gold'?'GC':m.spark==='nq'?'NQ':'')},28,'var(--aq)')}${esc(m.title)}</h4><span class="n" style="font-size:17px">${esc(m.price)} <span class="${m.chg<0?'dn':'up'}" style="font-size:13px">${sg(m.chg)}</span></span></div>${spark(Array.isArray(m.spark)?m.spark:(D.spark[m.spark]||[0,0]),'#4fd1e8')}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="chip cr">ראשי: ${esc(m.main)}</span><span class="chip cb">חלופי: ${esc(m.alt)}</span></div><time class="n" style="display:block;font-size:11px;color:#6f7fa8;text-align:left;margin-top:4px">${esc(m.time)}</time></div></div>`}
+  if(m.t==='trade'){const p=P.find(x=>x.id===String(m.pos));if(!p)return '';const v=plp(p);
+   return `<div class="m"><span class="av" style="background:linear-gradient(140deg,#ffd27a,#c8963e);color:#1b1406">A</span><button class="tm" data-pos="${p.id}"><div style="display:flex;justify-content:space-between;align-items:center">${who('mine')}<time class="n mut" style="font-size:11px">${esc(m.time)}</time></div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><h4 style="font-size:17px;display:flex;align-items:center;gap:8px">${logo(p,30,'var(--go)')}${esc(m.title)}</h4><b class="n ${v>=0?'up':'dn'}" data-pl="${p.id}" style="font-weight:400">${sg(v)}</b></div>${candles(p,320,120,false)}<div style="font-size:14px">${esc(m.text)}</div></button></div>`}
+  const me=m.t==='me',adm=m.who==='Asher5690';
+  return `<div class="m${me?' mine':''}">${me?'':`<span class="av" style="${adm?'background:linear-gradient(140deg,#4fd1e8,#2a7fd4);color:#06101f':avc(m.who)}">${esc(adm?'A':m.who.slice(0,1))}</span>`}<div class="bub">${me?'':`<div class="nm" style="color:${adm?'var(--aq)':'#c9b6ff'}">${esc(m.who)}${m.sample?' <span class="mut" style="font-weight:400">· לדוגמה</span>':''}</div>`}<div>${esc(m.text)}</div><time class="n">${esc(m.time)}</time></div></div>`}).join('')}
+$('comp').addEventListener('submit',e=>{e.preventDefault();const v=$('msgIn').value.trim();if(!v)return;if(ADB){$('msgIn').value='';apiPost('msg',{text:v.slice(0,500)}).catch(()=>{toast('אין לך עדיין הרשאה לכתוב בצ\'אט. בקשו מ-Asher.');$('msgIn').value=v});return}if(sb){$('msgIn').value='';sb.from('messages').insert({user_id:user.id,kind:'msg',body:{text:v.slice(0,500)}}).then(({error})=>{if(error)toast('ההודעה לא נשלחה. נסו שוב.')});return}mine.push({t:'me',text:v.slice(0,500),time:new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})});sv('chat',mine.slice(-50));$('msgIn').value='';chat();const s=$('s-chat');s.scrollTop=s.scrollHeight});
+function news(){$('news').innerHTML=D.news.map((n,i)=>`<button class="nw" data-news="${i}"><i style="background:color-mix(in srgb,${C[n.c]} 16%,transparent);color:${C[n.c]}">${esc(n.ic)}</i><span style="min-width:0"><b>${esc(n.title)}</b><span>${esc(n.src)}</span></span></button>`).join('')}
+function week(){if(!vip()){$('week').innerHTML=lockHTML('הסקירה השבועית');return}const W=D.week;
+ const lv=(t,a)=>`<div class="card"><h4 style="font-size:15px;margin-bottom:6px">${t}</h4>${a.map(([k,v])=>`<div><span class="mut">${esc(k)}</span><b class="n">${esc(v)}</b></div>`).join('')}</div>`;
+ $('week').innerHTML=`<h2 style="font-size:22px">${esc(W.title)}</h2><h3><span class="chip cb">1</span>סיכום השוק של השבוע</h3><ul>${W.market.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3><span class="chip cy">2</span>מה צפוי בשבוע הבא</h3><ul>${W.next.map(([d,x])=>`<li><b>${esc(d)}</b> · ${esc(x)}</li>`).join('')}</ul><h3><span class="chip cg">3</span>סיכום העסקאות של השבוע</h3><ul>${W.trades.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3><span class="chip cr">4</span>רמות לשבוע הבא</h3><div class="lv">${lv('זהב',W.levels.gold)}${lv('נאסד״ק',W.levels.nq)}</div><p class="demo">שעות לפי שעון ישראל. תוכן לימודי, לא המלצת השקעה.</p>`}
+
+let tSeg='open';
+function card(p){const v=plp(p),dc=day(p);return `<button class="tc" data-pos="${p.id}"><span class="top">${logo(p,46,p.src==='bot'?'var(--aq)':'var(--go)')}<span style="flex:1"><b class="sy" style="display:block">${esc(p.sym)}</b><span class="mut" style="font-size:13px">${p.name&&p.name!==p.sym?esc(p.name)+' · ':''}${p.side==='short'?'שורט':'לונג'} · מ-${esc(p.date)}${p.kind==='closed'?' · '+esc(p.how):''}</span></span><span style="text-align:left"><b class="n ${v>=0?'up':'dn'}" data-pl="${p.id}" style="display:block;font-size:22px;font-weight:400">${sg(v)}</b>${p.kind==='closed'?'':`<span class="n mut" data-px="${p.id}" style="font-size:13px">${fx(cur(p))}${dc==null?'':` <span class="${dc<0?'dn':'up'}">${sg(dc)}</span>`}</span>`}</span></span>${candles(p,340,120,false)}<span class="kv3"><span>כניסה<b class="n">${fx(p.entry)}</b></span><span>סטופ<b class="n dn">${p.stop!=null?fx(p.stop):'—'}</b></span><span>יעד<b class="${p.target!=null?'n up':'up'}">${p.target!=null?fx(p.target):'פתוח'}</b></span><span>${p.kind==='closed'?'יציאה':'עכשיו'}<b class="n">${fx(cur(p))}</b></span></span></button>`}
+let shareAsher=false;
+function trades(){const own=isAdmin(),M=P.filter(p=>p.src==='mine');
+ const C=M.filter(p=>p.kind==='closed'),wins=C.filter(p=>plp(p)>0).length,avgC=C.length?C.reduce((a,p)=>a+plp(p),0)/C.length:0,O=M.filter(p=>p.kind!=='closed');
+ const prog=`<div class="port"><span class="mut" style="font-size:13px;font-weight:700">התוצאות של המנהל</span><div class="row3" style="margin-top:6px"><span>פתוחות<b class="n">${O.length}</b></span><span>נסגרו<b class="n">${C.length}</b></span><span>הצלחה<b class="n">${C.length?Math.round(wins/C.length*100)+'%':'—'}</b></span></div>${C.length?`<div class="mut" style="font-size:13px;margin-top:8px">ממוצע לעסקה שנסגרה: <span class="n ${avgC>=0?'up':'dn'}">${sg(avgC)}</span></div>`:''}</div>`;
+ const S=[['open','פתוחות'],['long','טווח ארוך'],['closed','נסגרו']].filter(([k])=>k!=='long'||M.some(p=>p.kind==='long'));if(!S.some(([k])=>k===tSeg))tSeg='open';
+ const L=M.filter(p=>p.kind===tSeg);
+ $('tradesBody').innerHTML=(own?'<button class="add" data-newtrade="1">+ שליחת עסקה חדשה</button>':'')+prog+`<div class="seg" data-seg="tr">${S.map(([k,tx])=>`<button aria-pressed="${tSeg===k}" data-v="${k}">${tx} · ${M.filter(p=>p.kind===k).length}</button>`).join('')}</div>`
+  +(L.length?L.map(card).join(''):`<div class="card" style="text-align:center;padding:22px 16px"><b style="font-size:17px;display:block">אין כאן עסקאות כרגע</b><p class="mut" style="margin:6px 0 0;font-size:14px">${own?'עסקה שתשלח תופיע כאן אצל כל החברים.':'כשהמנהל ישלח עסקה, היא תופיע כאן.'}</p></div>`)
+  +(tSeg==='long'?'<p class="demo">רעיונות לטווח של חודשים, עם פוזיציה קטנה.</p>':'')
+  +(own?'':'<p class="demo">את העסקאות כאן שולח רק המנהל. את העסקאות שלך רושמים ביומן.</p>')}
+
+function academy(){const L=D.lessons,done=L.filter(l=>watched.has(l[0])).length,next=L.find(l=>!watched.has(l[0]))||L[0],pc=Math.round(done/L.length*100);
+ $('acProg').textContent=done+' מתוך '+L.length+' שיעורים';$('contBtn').dataset.vid=next[0];
+ $('contBtn').innerHTML=`<div style="font-size:12px;font-weight:700;color:var(--aq)">${done?'ממשיכים':'מתחילים'} · שיעורים קצרים</div><div style="font-family:var(--fd);font-size:22px;line-height:1.15;margin-top:4px;max-width:240px">${esc(next[1])}</div><div class="bar" style="margin-top:18px"><i style="width:${pc}%"></i></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span style="font-size:13px;color:#bcd0ff">שיעור ${esc(next[0])} · ${pc}% הושלם</span><span style="background:linear-gradient(140deg,var(--aq),var(--mi));color:#06101f;font-weight:800;font-size:14px;padding:10px 16px;border-radius:14px">לצפייה</span></div>`;
+ $('vids').innerHTML=L.map(([n,t])=>`<button class="vd" data-vid="${n}"><span class="po"><img src="posters/${n}.jpg" alt="" loading="lazy">${watched.has(n)?'<span class="ok chip cg">נצפה</span>':''}<span class="pl"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>${esc(t)}</b></button>`).join('');
+ $('tracks').innerHTML=D.tracks.map(t=>`<button class="trk" data-track="${esc(t.t)}"><span class="ic" style="background:color-mix(in srgb,${C[t.c]} 15%,transparent)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${C[t.c]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${t.ic}"/></svg></span><span style="flex:1"><b style="display:block;font-size:16px">${esc(t.t)}</b><span class="mut" style="font-size:13px">${esc(t.d)}</span></span>${vip()?'<span class="chip cb">בקרוב</span>':'<span class="chip cb">VIP</span>'}</button>`).join('')}
+
+function kz(){const h=new Date().toLocaleString('en-US',{timeZone:'Asia/Jerusalem',hour:'numeric',minute:'numeric',hour12:false}).split(':').map(Number),m=h[0]*60+h[1];
+ const Z=[['לונדון','09:00–12:00',540,720],['ניו יורק','15:30–18:30',930,1110],['ניו יורק ערב','20:00–22:00',1200,1320]];
+ return `<div class="kz">${Z.map(([n,t,a,b])=>`<div class="${m>=a&&m<b?'on':''}"><b>${n}</b><span class="n">${t}</span></div>`).join('')}</div>`}
+function bot(){if(!vip()){$('botFut').innerHTML=lockHTML('בוט החוזים');return}
+ const fut=D.futures.map(f=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font-size:20px;display:flex;align-items:center;gap:8px">${logo({sym:f.id==='gold'?'GC':'NQ'},34,'var(--aq)')}${esc(f.name)} <span class="mut" style="font-family:var(--fb);font-size:13px">${esc(f.sym)}</span></h3><span class="n" style="font-size:19px">${esc(f.price)} <span class="${f.chg<0?'dn':'up'}" style="font-size:13px">${sg(f.chg)}</span></span></div><div class="mut" style="font-size:13px">${esc(f.note)}</div>${spark(D.spark[f.id],f.chg<0?'#ff7e7e':'#46e3a7')}<div class="lad">${f.levels.map(([v,t,now])=>`<div class="${now?'now':''}"><span>${esc(t)}</span><b class="n" style="font-weight:400">${esc(v)}</b></div>`).join('')}</div><div style="display:grid;gap:6px;margin-top:10px"><span class="chip cr" style="white-space:normal">ראשי: ${esc(f.main)}</span><span class="chip cb" style="white-space:normal">חלופי: ${esc(f.alt)}</span></div></div>`).join('');
+ $('botFut').innerHTML=`<div class="lbl" style="margin-top:0"><i style="background:var(--mi)"></i>חלונות המסחר של הבוט (שעון ישראל)</div>${kz()}<div class="fut">${fut}</div><div class="lbl"><i style="background:var(--aq)"></i>עסקאות הבוט הפתוחות</div>${P.filter(p=>p.src==='bot'&&p.kind==='open').map(card).join('')}<div class="lbl"><i style="background:var(--go)"></i>ממתינות לכניסה</div><div style="display:flex;gap:6px;flex-wrap:wrap">${D.pending.map(p=>`<span class="chip cb" style="font-size:13px;padding:6px 10px;display:inline-flex;align-items:center">${mini(String(p).split(' ')[0])}${esc(p)}</span>`).join('')}</div><p class="demo">הבוט מתמקד בנאסד״ק ובזהב, וסורק מניות 3 פעמים ביום.</p>`}
+
+let ai=[],busy=false;
+function aiRender(){if(!vip()){$('aiBox').innerHTML=lockHTML('בוט ה-AI');$('aiForm').hidden=true;return}$('aiForm').hidden=false;
+ $('aiBox').innerHTML=`<div class="card" style="font-size:15px">שואלים כל שאלה על מסחר: ICT, וייקוף, ניהול סיכונים, החוזים ואיך הבוט עובד. הבוט מסביר, ולא ממליץ על עסקאות.</div>${ai.length?'':`<div class="sug">${['מה זה FVG?','איך הבוט בוחר עסקה בנאסד״ק?','כמה לסכן בעסקה אחת?','מה זה חוזה MNQ?'].map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}`+ai.map(m=>`<div class="m${m.r==='user'?' mine':''}">${m.r==='user'?'':'<span class="av" style="background:#123a2e;color:var(--mi)">AI</span>'}<div class="bub" style="white-space:pre-wrap">${esc(m.c)}</div></div>`).join('')}
+async function ask(q){if(busy||!q)return;busy=true;ai.push({r:'user',c:q});ai.push({r:'assistant',c:'חושב…'});aiRender();const box=$('s-bot');box.scrollTop=box.scrollHeight;
+ const sys='אתה בוט השאלות של קהילת המסחר "חולבים את השוק". ענה בעברית, קצר וברור (עד 8 שורות), בגישה לימודית. נושאים: ICT, וייקוף, ניתוח טכני, ניהול סיכונים, פסיכולוגיה, חוזים עתידיים (NQ, MNQ, זהב). הבוט של הקהילה מחפש עסקאות ICT יומיות על נאסד"ק וזהב בחלונות 09:00-12:00, 15:30-18:30 ו-20:00-22:00 שעון ישראל, וסורק מניות 3 פעמים ביום לפי וייקוף. לעולם אל תמליץ לקנות, למכור או להיכנס לעסקה מסוימת, ואל תמציא מחירים. סיים כל תשובה בשורה: "לא המלצת השקעה · תוכן לימודי".';
+ try{const s=window.claude&&window.claude.use?await window.claude.use('sample'):null;
+  if(!s){ai[ai.length-1].c='בוט ה-AI יעבוד באפליקציה המלאה. בגרסת ההדגמה הוא זמין רק בתוך Claude.'}
+  else{const prev=ai.slice(0,-2).slice(-6).map(m=>(m.r==='user'?'חבר: ':'בוט: ')+m.c).join('\n');const input=sys+(prev?'\n\nהשיחה עד עכשיו:\n'+prev:'')+'\n\nהשאלה החדשה: '+q;
+   const r=await s(input,{cache:false,modelTier:'quick',onText:({text})=>{ai[ai.length-1].c=text;aiRender()}});ai[ai.length-1].c=r.text}}
+ catch(e){ai[ai.length-1].c=e&&e.code==='rate_limited'?'יותר מדי שאלות ברגע אחד. נסו שוב בעוד דקה.':'לא הצלחתי לענות עכשיו. נסו שוב.'}
+ busy=false;aiRender();box.scrollTop=box.scrollHeight}
+$('aiForm').addEventListener('submit',e=>{e.preventDefault();const v=$('aiIn').value.trim();$('aiIn').value='';ask(v)});
+
+let jf='open';
+function rows(){const man=manual.map(m=>({...m,src:'me',kind:m.exit!=null&&m.exit!==''?'closed':'open',last:m.exit!=null&&m.exit!==''?m.exit:m.entry}));return [...P,...man]}
+const mineRows=()=>rows().filter(p=>p.src==='me');
+function jRender(){if(typeof trades==='function'&&document.getElementById('tradesBody'))trades();const R=mineRows(),open=R.filter(p=>p.kind!=='closed');
+ const avg=open.length?open.reduce((a,p)=>a+plp(p),0)/open.length:0,upN=open.filter(p=>plp(p)>=0).length;
+ const tot=open.reduce((a,p)=>a+usd(p),0),CL=R.filter(p=>p.kind==='closed'),real=CL.reduce((a,p)=>a+usd(p),0),wn=CL.filter(p=>plp(p)>0).length;let acc=0;const eq=[0,...CL.map(p=>acc+=usd(p))];
+ $('port').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span class="mut" style="font-size:13px;font-weight:700">הרווח וההפסד הפתוח שלי</span><button class="chip cb" data-amt="1" style="font-size:12px">$${amt.toLocaleString('en-US')} לעסקה · שינוי</button></div><div class="big n ${tot>=0?'up':'dn'}" id="pUsd" style="direction:ltr;text-align:right">${$f(tot)}</div><div class="mut" style="font-size:13px;margin-top:-2px">ממוצע <span id="pAvg" class="n ${avg>=0?'up':'dn'}">${sg(avg)}</span> לעסקה פתוחה</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #22325f"><span class="mut" style="font-size:13px;font-weight:700">ההתקדמות שלי · רווח שמומש</span><b class="n ${real>=0?'up':'dn'}" style="font-weight:400;font-size:20px;direction:ltr">${$f(real)}</b></div>${CL.length>1?spark(eq,real>=0?'#46e3a7':'#ff7e7e'):''}<div class="row3"><span>פתוחות<b class="n">${open.length}</b></span><span>הצלחה<b class="n">${CL.length?Math.round(wn/CL.length*100)+'%':'—'}</b></span><span>נסגרו<b class="n">${R.length-open.length}</b></span></div>`;
+ const F=[['open','פתוחות · '+open.length],['closed','נסגרו · '+(R.length-open.length)],['all','הכול']];
+ $('flt').innerHTML=F.map(([k,t])=>`<button aria-pressed="${jf===k}" data-jf="${k}">${t}</button>`).join('');
+ const L=R.filter(p=>jf==='all'?true:jf==='closed'?p.kind==='closed':p.kind!=='closed');
+ $('jList').innerHTML=L.length?L.map(p=>{const v=plp(p),dc=day(p),cl=OH[p.sym]?OH[p.sym].map(x=>x[3]):null;return `<button class="jr s-${p.src}" data-pos="${p.id}">${logo(p,42,p.src==='bot'?'var(--aq)':p.src==='mine'?'var(--go)':'var(--bl)')}<span><span style="display:flex;gap:6px;align-items:center"><b class="sy" style="font-size:17px">${esc(p.sym)}</b><span class="chip ${p.side==='short'?'cr':'cg'}" style="font-size:11px;padding:2px 8px">${p.side==='short'?'שורט':'לונג'}</span></span><span class="mut n" style="font-size:12px;display:block" data-px="${p.id}">${fx(p.entry)} ← ${fx(cur(p))}${dc==null||p.kind==='closed'?'':` · <span class="${dc<0?'dn':'up'}">היום ${sg(dc)}</span>`}</span></span>${cl?spark(cl.slice(-20),v>=0?'#46e3a7':'#ff7e7e',48,28):'<span></span>'}<span style="text-align:left;display:block"><b class="n pl ${v>=0?'up':'dn'}" data-usd="${p.id}" style="font-weight:400;font-size:17px;display:block;direction:ltr">${$f(usd(p))}</b><span class="n ${v>=0?'up':'dn'}" data-pl="${p.id}" style="font-size:12px">${sg(v)}</span></span></button>`}).join(''):`<div class="card" style="text-align:center;padding:22px 16px"><b style="font-size:17px;display:block">${R.length?'אין כאן עסקאות':'היומן שלך עוד ריק'}</b><p class="mut" style="margin:6px 0 0;font-size:14px">${R.length?'נסו סינון אחר.':'מוסיפים עסקה שעשיתם, או פותחים עסקה בלשונית "עסקאות" ולוחצים "הוספה ליומן האישי שלי".'}</p></div>`}
+
+function posSheet(id){const p=rows().find(x=>x.id===id);if(!p)return;if(p.src==='bot'&&!vip()){sheet(lockHTML('העסקה'));return}
+ const v=plp(p),dc=day(p),R=p.stop!=null?Math.abs(p.entry-p.stop):null;
+ const chart=HOSTED&&p.tv?`<iframe class="tvf" title="גרף חי ${esc(p.sym)}" src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(p.tv)}&interval=D&theme=dark&style=1&locale=he_IL&hidesidetoolbar=1"></iframe>`:candles(p,360,260,true);
+ sheet(`<div style="display:flex;gap:12px;align-items:center">${logo(p,46,p.src==='bot'?'var(--aq)':'var(--go)')}<div style="flex:1"><h3 class="sy" style="font-size:24px">${esc(p.sym)}</h3>${p.name&&p.name!==p.sym?`<div class="mut" style="font-size:13px">${esc(p.name)}</div>`:''}<div style="display:flex;gap:6px;align-items:center">${who(p.src)}<span class="mut" style="font-size:13px">${p.side==='short'?'שורט':'לונג'} · מ-${esc(p.date)}</span></div></div><div style="text-align:left"><b class="n ${v>=0?'up':'dn'}" data-usd="${p.id}" style="font-size:24px;font-weight:400;display:block;direction:ltr">${$f(usd(p))}</b><span class="n ${v>=0?'up':'dn'}" data-pl="${p.id}" style="font-size:14px;display:block">${sg(v)}</span><span class="mut" style="font-size:11px;display:block">${p.qty?'לפי '+p.qty+' יח׳':'לפי $'+amt.toLocaleString('en-US')}</span>${dc==null||p.kind==='closed'?'':`<span class="n ${dc<0?'dn':'up'}" style="font-size:13px">היום ${sg(dc)}</span>`}</div></div>
+ ${OH[p.sym]||(HOSTED&&p.tv)?chart:''}
+ <div class="g4"><div><span>כניסה</span><b class="n">${fx(p.entry)}</b></div><div><span>${p.kind==='closed'?'יציאה':'מחיר עכשיו'}</span><b class="n">${fx(cur(p))}</b></div><div><span>תוצאה ב-R</span><b class="n ${v>=0?'up':'dn'}">${R?(dir(p)*(cur(p)-p.entry)/R).toFixed(2)+'R':'—'}</b></div><div><span>סטופ</span><b class="n dn">${p.stop!=null&&p.stop!==''?fx(p.stop):'—'}</b></div><div><span>יעד</span><b class="${p.target?'n up':'up'}">${p.target?fx(p.target):'פתוח'}</b></div><div><span>מרחק לסטופ</span><b class="n">${p.stop&&p.kind!=='closed'?Math.abs((cur(p)-p.stop)/cur(p)*100).toFixed(1)+'%':'—'}</b></div></div>
+ ${p.note||p.how?`<p style="margin:12px 0 0;color:#d6defa">${esc(p.note||p.how)}</p>`:''}
+ ${p.src==='me'?`<button class="btn b2" data-edit="${p.id}">עריכה</button>`:`<button class="btn b1" data-copy="${p.id}">הוספה ליומן האישי שלי</button>`}${isAdmin()&&p.src==='mine'&&p.kind!=='closed'?`<button class="btn b2" data-closetrade="${p.id}">סגירת העסקה או עדכון סטופ</button>`:''}
+ <p class="demo">${OH[p.sym]?'גרף נרות יומי · ':''}לא המלצת השקעה</p>`)}
+
+function jForm(e){const x=e||{sym:'',side:'long',entry:'',exit:'',stop:'',target:'',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'}),mood:'רגוע',note:''};
+ sheet(`<h3 style="font-size:22px">${e&&e.id?'עריכת עסקה':'הוספת עסקה ליומן'}</h3>
+ <div class="g2"><div class="f"><label for="jSym">נכס</label><input id="jSym" value="${esc(x.sym)}" placeholder="MNQ"></div><div class="f"><label for="jDate">תאריך</label><input id="jDate" type="date" value="${esc(x.date)}"></div></div>
+ <div class="f"><label>כיוון</label><div class="pick" id="jSide">${['long','short'].map(s=>`<button type="button" aria-pressed="${x.side===s}" data-s="${s}">${s==='long'?'לונג':'שורט'}</button>`).join('')}</div></div>
+ <div class="g2"><div class="f"><label for="jEn">כניסה</label><input id="jEn" inputmode="decimal" value="${esc(x.entry)}"></div><div class="f"><label for="jSt">סטופ</label><input id="jSt" inputmode="decimal" value="${esc(x.stop)}"></div><div class="f"><label for="jTg">יעד</label><input id="jTg" inputmode="decimal" value="${esc(x.target)}"></div><div class="f"><label for="jEx">יציאה (אם נסגרה)</label><input id="jEx" inputmode="decimal" value="${esc(x.exit)}"></div></div><div class="f"><label for="jQty">כמות מניות או חוזים (לא חובה)</label><input id="jQty" inputmode="decimal" value="${esc(x.qty??'')}" placeholder="למשל 10"></div>
+ <div class="f"><label>איך הרגשתי</label><div class="pick" id="jMood">${['רגוע','בטוח','לחוץ','פחד','חמדנות'].map(s=>`<button type="button" aria-pressed="${x.mood===s}" data-m="${s}">${s}</button>`).join('')}</div></div>
+ <div class="f"><label for="jNote">מה למדתי</label><textarea id="jNote" rows="3">${esc(x.note)}</textarea></div>
+ <p id="jErr" class="dn" style="margin:8px 0 0;font-size:14px" hidden>צריך למלא נכס ומחיר כניסה במספרים.</p>
+ <button class="btn b1" id="jSave">שמירה ביומן</button>${e&&e.id?'<button class="btn b2" id="jDel" style="color:var(--co)">מחיקה מהיומן</button>':''}`);
+ let side=x.side,mood=x.mood;
+ $('jSide').onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;side=b.dataset.s;$('jSide').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b))};
+ $('jMood').onclick=ev=>{const b=ev.target.closest('[data-m]');if(!b)return;mood=b.dataset.m;$('jMood').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b))};
+ const num=id=>{const v=$(id).value.trim();return v===''?null:parseFloat(v)};
+ $('jSave').onclick=()=>{const sym=$('jSym').value.trim().toUpperCase().slice(0,10),entry=num('jEn');if(!sym||entry==null||isNaN(entry)){$('jErr').hidden=false;return}
+  const rec={id:e&&e.id?e.id:'u'+Date.now(),sym,name:sym,side,entry,stop:num('jSt'),target:num('jTg'),exit:num('jEx'),qty:num('jQty'),date:$('jDate').value,mood,note:$('jNote').value.slice(0,500)};
+  saveManual(rec,!!(e&&e.id))};
+ if(e&&e.id)$('jDel').onclick=()=>{delManual(e.id)}}
+
+function sheet(h){$('sb').innerHTML=h;$('sheet').classList.add('on');setTimeout(()=>$('sx').focus(),50)}
+function close(){$('sheet').classList.remove('on');const v=$('sb').querySelector('video');if(v)v.pause()}
+$('sx').onclick=close;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+function up(){sheet(`<h3 style="font-size:24px">הצטרפות ל-VIP</h3><p class="mut" style="margin:6px 0 14px">הכול פתוח: העסקאות של Asher עם גרף לכל עסקה, בוט החוזים, הניתוחים, הסקירה השבועית, כל האקדמיה ובוט ה-AI.</p>${['VIP חודשי','VIP שנתי'].map((p,i)=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;${i?'':'border-color:var(--aq)'}"><b style="font-size:17px">${p}</b><span class="chip ${i?'cy':'cb'}">${i?'בהנחה':'הכי פופולרי'}</span></div>`).join('')}<button class="btn b1" id="payBtn">להמשך לתשלום</button><p class="demo" id="payNote">התשלום עובר ישירות לחשבון של Asher5690. ביטול בכל רגע מהפרופיל.</p>`);
+ $('payBtn').onclick=()=>{$('payNote').textContent='בגרסת ההדגמה התשלום עוד לא מחובר. בפרופיל אפשר להחליף בין חינם ל-VIP.'}}
+function profile(){if(sb||ADB){profileRemote();return}sheet(`<div style="display:flex;gap:12px;align-items:center"><span class="me" style="width:52px;height:52px;font-size:20px">א</span><div><h3 style="font-size:21px">הפרופיל שלי</h3><span class="chip ${vip()?'cg':'cb'}">${vip()?'חבר VIP':'מנוי חינם'}</span></div></div>
+ <div class="card" style="margin-top:14px"><b>מצב הדגמה</b><p class="mut" style="margin:4px 0 10px;font-size:14px">כך רואים את האפליקציה כחבר חינמי או כחבר VIP.</p><div class="pick" id="tierPick">${[['free','חינם'],['vip','VIP']].map(([k,t])=>`<button type="button" aria-pressed="${tier===k}" data-t="${k}">${t}</button>`).join('')}</div></div>
+ <div class="card" style="margin-top:10px"><b>שאלה או בעיה?</b><p class="mut" style="margin:4px 0 0;font-size:14px">כותבים ישירות ל-Asher5690 בצ'אט, ומקבלים תשובה מבן אדם.</p></div>
+ <p class="demo" style="text-align:start">⚠️ לא המלצת השקעה · תוכן לימודי בלבד. מסחר כרוך בסיכון להפסד כספי.</p>`);
+ $('tierPick').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tier=b.dataset.t;sv('tier',tier);close();renderAll()}}
+function video(n){const l=D.lessons.find(x=>x[0]===n);sheet(`<h3 style="font-size:20px;margin-bottom:10px">${esc(l[1])}</h3><video src="videos/${n}.mp4" poster="posters/${n}.jpg" controls autoplay playsinline></video><p class="mut" style="font-size:13px;margin:10px 0 0">שיעור ${esc(n)} · שיעורים קצרים</p>`);
+ $('sb').querySelector('video').addEventListener('play',()=>{watched.add(n);sv('watched',[...watched]);academy()},{once:true})}
+
+/* live prices: switched on when the app runs on its own server (live.enabled + a data key) */
+function tick(sym,price){const old=px[sym];if(old===price)return;px[sym]=price;
+ rows().forEach(p=>{if(p.sym!==sym||p.kind==='closed')return;document.querySelectorAll(`[data-pl="${p.id}"]`).forEach(el=>{const v=plp(p);el.textContent=sg(v);el.classList.toggle('up',v>=0);el.classList.toggle('dn',v<0);el.classList.remove('fu','fd');void el.offsetWidth;el.classList.add(price>=old?'fu':'fd')});
+  document.querySelectorAll(`[data-usd="${p.id}"]`).forEach(el=>{const u=usd(p);el.textContent=$f(u);el.classList.toggle('up',u>=0);el.classList.toggle('dn',u<0);el.classList.remove('fu','fd');void el.offsetWidth;el.classList.add(price>=old?'fu':'fd')})});
+ const op=mineRows().filter(p=>p.kind!=='closed'),pu=$('pUsd');if(pu){const s=op.reduce((a,p)=>a+usd(p),0);pu.textContent=$f(s);pu.classList.toggle('up',s>=0);pu.classList.toggle('dn',s<0)}
+ tapeRender()}
+function connectLive(){if(!CFG.finnhubKey){liveBadge(HOSTED);return}
+ try{const ws=new WebSocket('wss://ws.finnhub.io?token='+encodeURIComponent(CFG.finnhubKey));const syms=[...new Set(rows().filter(p=>p.kind!=='closed').map(p=>p.sym))];
+  ws.onopen=()=>{syms.forEach(s=>ws.send(JSON.stringify({type:'subscribe',symbol:s})));liveBadge(true)};
+  ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='trade')m.data.forEach(t=>tick(t.s,t.p))}catch(_){}};
+  ws.onclose=()=>{liveBadge(false);setTimeout(connectLive,5000)};ws.onerror=()=>ws.close()}catch(_){liveBadge(false)}}
+
+
+/* ===== server mode: logins, live chat, trades and journal (Supabase) ===== */
+function toast(t){const d=document.createElement('div');d.textContent=t;d.setAttribute('role','status');d.style.cssText='position:absolute;top:56px;inset-inline:16px;z-index:40;background:#1b2b58;border:1px solid #2a4080;border-radius:14px;padding:12px 14px;font-weight:700;text-align:center';$('app').appendChild(d);setTimeout(()=>d.remove(),3200)}
+const today=()=>{const d=new Date();return d.toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem',day:'numeric',month:'numeric'})};
+const hhmm=t=>new Date(t).toLocaleTimeString('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});
+const numOrNull=v=>v==null||v===''?null:Number(v);
+function norm(t){return {...t,id:String(t.id),entry:Number(t.entry),stop:numOrNull(t.stop),target:numOrNull(t.target),last:t.last==null?Number(t.entry):Number(t.last),prev:numOrNull(t.prev),exit:numOrNull(t.exit)}}
+function fromRow(r){const b=r.body||{};const who=r.author||'חבר';if(r.kind==='msg')return {t:r.user_id===(user&&user.id)?'me':'msg',who,text:b.text,time:hhmm(r.created_at)};return {...b,t:r.kind,who,time:hhmm(r.created_at)}}
+function loadLib(){return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function boot(){
+ if(!HOSTED){renderAll();liveBadge(false);connectLive();if(ART)artBoot();return}
+ renderAll();
+ try{await loadLib();sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+  const {data:{session}}=await sb.auth.getSession();
+  sb.auth.onAuthStateChange((ev,s)=>{if(s&&!user){user=s.user;start()}});
+  if(session){user=session.user;await start()}else loginSheet();
+ }catch(err){toast('אין חיבור לשרת. בודקים את האינטרנט ומנסים שוב.')}}
+function loginSheet(){sheet(`<h3 style="font-size:24px">כניסה לחולבים את השוק</h3><p class="mut" style="margin:6px 0 0">בלי סיסמה: שולחים לך קישור כניסה למייל.</p><div class="f"><label for="lgMail">המייל שלך</label><input id="lgMail" type="email" autocomplete="email" inputmode="email" placeholder="name@gmail.com"></div><button class="btn b1" id="lgBtn">שליחת קישור כניסה</button><p class="demo" id="lgNote"></p>`);
+ $('sx').hidden=true;
+ $('lgBtn').onclick=async()=>{const m=$('lgMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){$('lgNote').textContent='צריך כתובת מייל תקינה.';return}
+  $('lgBtn').disabled=true;const {error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});$('lgBtn').disabled=false;
+  $('lgNote').textContent=error?'השליחה נכשלה. נסו שוב בעוד דקה.':'שלחנו קישור ל-'+m+'. פותחים אותו מהטלפון הזה.'}}
+async function start(){$('sx').hidden=false;close();
+ const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).single();prof=p||{};tier=(prof.vip||prof.role==='admin')?'vip':'free';
+ const [tr,ms,ct]=await Promise.all([sb.from('trades').select('*').order('created_at'),sb.from('messages').select('*').order('created_at',{ascending:false}).limit(150),sb.from('content').select('*')]);
+ if(tr.data){P.length=0;tr.data.forEach(t=>P.push(norm(t)))}
+ if(ms.data){D.chat=ms.data.reverse().map(fromRow);mine=[]}
+ if(ct.data)ct.data.forEach(c=>{D[c.key]=c.value});shareAsher=!!(D.share&&D.share.asher);supContact=(D.contact&&D.contact.url)||'';supLoad();
+ await loadJournal();
+ P.forEach(p=>{px[p.sym]=p.last});
+ renderAll();tvTape();connectLive();presence();admPaint();
+ sb.channel('club').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},pl=>{D.chat.push(fromRow(pl.new));chat();const s=$('s-chat');if(s.classList.contains('on'))s.scrollTop=s.scrollHeight})
+  .on('postgres_changes',{event:'*',schema:'public',table:'trades'},pl=>{const n=pl.new&&pl.new.id?norm(pl.new):null,id=String((pl.new&&pl.new.id)||(pl.old&&pl.old.id));const i=P.findIndex(x=>x.id===id);if(pl.eventType==='DELETE'){if(i>=0)P.splice(i,1)}else if(i>=0)P[i]=n;else P.push(n);if(n&&px[n.sym]==null)px[n.sym]=n.last;renderAll()})
+  .subscribe()}
+async function loadJournal(){const {data}=await sb.from('journal').select('*').order('created_at');manual=(data||[]).map(j=>({...j,id:String(j.id),name:j.sym,entry:Number(j.entry),stop:numOrNull(j.stop),target:numOrNull(j.target),exit:numOrNull(j.exit),qty:numOrNull(j.qty)}))}
+async function saveManual(rec,edit){
+ if(ADB){try{await ADB.collection('data/users/'+myId).doc(String(rec.id)).set({...rec,kind:'j',saved:Date.now()})}catch(err){toast('השמירה נכשלה. נסו שוב.');return}}
+ else if(sb){const row={sym:rec.sym,side:rec.side,entry:rec.entry,stop:rec.stop,target:rec.target,exit:rec.exit,qty:rec.qty,date:rec.date||null,mood:rec.mood,note:rec.note};
+  const {error}=edit?await sb.from('journal').update(row).eq('id',rec.id):await sb.from('journal').insert(row);if(error){toast('השמירה נכשלה. נסו שוב.');return}await loadJournal()}
+ else{manual=edit?manual.map(y=>y.id===rec.id?rec:y):[...manual,rec];sv('manual',manual)}
+ close();jf='open';jRender();go('journal')}
+async function delManual(id){if(ADB){try{await ADB.collection('data/users/'+myId).doc(String(id)).delete()}catch(err){toast('המחיקה נכשלה.');return}close();return}if(sb){const {error}=await sb.from('journal').delete().eq('id',id);if(error){toast('המחיקה נכשלה.');return}await loadJournal()}else{manual=manual.filter(y=>y.id!==id);sv('manual',manual)}close();jRender()}
+function tradeForm(){sheet(`<h3 style="font-size:22px">עסקה חדשה</h3><p class="mut" style="margin:4px 0 0;font-size:14px">העסקה נכנסת לצ'אט, ללשונית העסקאות וליומן של כל החברים.</p>
+ <div class="g2"><div class="f"><label for="tSym">סימול</label><input id="tSym" placeholder="TTWO"></div><div class="f"><label for="tTv">סימול ב-TradingView</label><input id="tTv" placeholder="NASDAQ:TTWO"></div></div>
+ <div class="g2"><div class="f"><label for="tName">שם החברה</label><input id="tName" placeholder="Take-Two"></div><div class="f"><label for="tDom">אתר החברה, ללוגו</label><input id="tDom" inputmode="url" placeholder="take2games.com"></div></div>
+ <div class="f"><label>כיוון</label><div class="pick" id="tSide"><button type="button" aria-pressed="true" data-s="long">לונג</button><button type="button" aria-pressed="false" data-s="short">שורט</button></div></div>
+ <div class="f"><label>סוג</label><div class="pick" id="tKind"><button type="button" aria-pressed="true" data-k="open">עסקה</button><button type="button" aria-pressed="false" data-k="long">טווח ארוך</button></div></div>
+ <div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="f"><label for="tEn">כניסה</label><input id="tEn" inputmode="decimal"></div><div class="f"><label for="tSt">סטופ</label><input id="tSt" inputmode="decimal"></div><div class="f"><label for="tTg">יעד</label><input id="tTg" inputmode="decimal"></div></div>
+ <div class="f"><label for="tNote">הערה</label><textarea id="tNote" rows="2"></textarea></div>
+ <p id="tErr" class="dn" hidden style="margin:8px 0 0;font-size:14px">צריך סימול ומחיר כניסה.</p><button class="btn b1" id="tSave">שליחת העסקה לכולם</button>`);
+ let side='long',kind='open';
+ $('tSide').onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;side=b.dataset.s;$('tSide').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b))};
+ $('tKind').onclick=ev=>{const b=ev.target.closest('[data-k]');if(!b)return;kind=b.dataset.k;$('tKind').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b))};
+ $('tSave').onclick=async()=>{const sym=$('tSym').value.trim().toUpperCase(),entry=numOrNull($('tEn').value);if(!sym||entry==null||isNaN(entry)){$('tErr').hidden=false;return}
+  $('tSave').disabled=true;const row={src:'mine',kind,sym,tv:$('tTv').value.trim().toUpperCase()||null,name:$('tName').value.trim()||sym,side,date:today(),entry,stop:numOrNull($('tSt').value),target:numOrNull($('tTg').value),last:entry,note:$('tNote').value.trim()||null,domain:$('tDom').value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'')||null};
+  let data;try{data=await apiAddTrade(row)}catch(err){$('tSave').disabled=false;toast('השליחה נכשלה.');return}
+  await apiPost('trade',{pos:data.id,title:sym+' · עסקה חדשה',text:(side==='short'?'שורט ':'לונג ')+entry+(row.stop!=null?' · סטופ '+row.stop:'')+(row.target!=null?' · יעד '+row.target:'')});
+  close();toast('העסקה נשלחה לכל החברים')}}
+function closeTradeForm(p){sheet(`<h3 style="font-size:22px">${esc(p.sym)} · עדכון</h3>
+ <div class="g2"><div class="f"><label for="cSt">סטופ חדש</label><input id="cSt" inputmode="decimal" value="${esc(p.stop??'')}"></div><div class="f"><label for="cEx">מחיר יציאה</label><input id="cEx" inputmode="decimal"></div></div>
+ <button class="btn b2" id="cStop">עדכון הסטופ</button><button class="btn b1" id="cClose">סגירת העסקה</button>`);
+ $('cStop').onclick=async()=>{const s=numOrNull($('cSt').value);if(s==null)return;try{await apiUpdTrade(p,{stop:s})}catch(err){toast('העדכון נכשל.');return}
+  await apiPost('trade',{pos:p.id,title:p.sym+' · עדכון עסקה',text:'קידום סטופ ל-'+s});close()};
+ $('cClose').onclick=async()=>{const x=numOrNull($('cEx').value);if(x==null){toast('צריך מחיר יציאה.');return}const how=p.target!=null&&(p.side==='short'?x<=p.target:x>=p.target)?'יעד':p.stop!=null&&(p.side==='short'?x>=p.stop:x<=p.stop)?'סטופ':'יציאה ידנית';
+  try{await apiUpdTrade(p,{kind:'closed',exit:x,how})}catch(err){toast('הסגירה נכשלה.');return}
+  await apiPost('trade',{pos:p.id,title:p.sym+' · העסקה נסגרה',text:'יציאה ב-'+x+' · '+how});close()}}
+function profileRemote(){sheet(`<div style="display:flex;gap:12px;align-items:center"><span class="me" style="width:52px;height:52px;font-size:20px">${esc((prof.name||'?').slice(0,1))}</span><div><h3 style="font-size:21px">${esc(prof.name||'')}</h3><span class="chip ${vip()?'cg':'cb'}">${isAdmin()?'מנהל':vip()?'חבר VIP':'מנוי חינם'}</span></div></div>
+ <div class="f"><label for="pfName">השם שמופיע בצ'אט</label><input id="pfName" value="${esc(prof.name||'')}" maxlength="30"></div><button class="btn b2" id="pfSave">שמירת השם</button>
+ ${vip()?'':'<button class="btn b1" data-up="1">הצטרפות ל-VIP</button>'}
+ <div class="card" style="margin-top:12px"><b>שאלה או בעיה?</b><p class="mut" style="margin:4px 0 0;font-size:14px">כותבים ל-Asher5690 בצ'אט ומקבלים תשובה מבן אדם.</p></div>
+ ${ADB?'<p class="mut" style="font-size:13px;margin:10px 0 0">החשבון שלך מחובר לחשבון ה-Claude שלך. היומן שלך פרטי: רק אתה רואה אותו.</p>':'<button class="btn b2" data-logout="1">יציאה מהחשבון</button>'}<p class="demo" style="text-align:start">⚠️ לא המלצת השקעה · תוכן לימודי בלבד. מסחר כרוך בסיכון להפסד כספי.</p>`);
+ $('pfSave').onclick=async()=>{const n=$('pfName').value.trim().slice(0,30);if(!n)return;if(ADB){try{await artSetName(n)}catch(err){toast('השמירה נכשלה.');return}}else{const {error}=await sb.from('profiles').update({name:n}).eq('id',user.id);if(error){toast('השמירה נכשלה.');return}}prof.name=n;meBadge();close();toast('השם נשמר')}}
+function tvTape(){window.__tvTape=1;const run=document.querySelector('.tape .run');run.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';s.async=true;
+ s.text=JSON.stringify({symbols:[{proName:'COMEX:GC1!',title:'GOLD'},{proName:'CME_MINI:NQ1!',title:'NQ'},...[...new Set(P.filter(p=>p.kind!=='closed'&&p.tv).map(p=>p.tv))].map(t=>({proName:t,title:t.split(':')[1]}))],colorTheme:'dark',isTransparent:true,displayMode:'compact',locale:'he_IL',showSymbolLogo:false});run.firstChild.appendChild(s);liveBadge(true)}
+
+
+/* company logos: bundled file logos/SYM.webp, then the company site icon, then the first letter */
+const FUT={GC:['#ffe9a8','#d9a53a','#6b4a08','Au'],GOLD:['#ffe9a8','#d9a53a','#6b4a08','Au'],NQ:['#7fd3ff','#3a5bd9','#fff','NQ'],MNQ:['#7fd3ff','#3a5bd9','#fff','NQ'],ES:['#9ff0c8','#1f9e6e','#fff','ES'],DXY:['#d7c6ff','#6a4fd1','#fff','$'],BITX:['#ffc46b','#f2900f','#fff','₿'],IBIT:['#ffc46b','#f2900f','#fff','₿'],BTC:['#ffc46b','#f2900f','#fff','₿']};
+function futSvg(k,sz){const [a,b,c,tx]=FUT[k],id='g'+k+sz;return `<svg width="${sz}" height="${sz}" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><circle cx="20" cy="20" r="19" fill="url(#${id})"/><circle cx="20" cy="20" r="15" fill="none" stroke="${c}" stroke-opacity=".25"/><text x="20" y="25.5" text-anchor="middle" font-family="Secular One" font-size="${tx.length>1?14:17}" fill="${c}">${tx}</text></svg>`}
+const symKey=s=>String(s||'').toUpperCase().replace(/1!$/,'').split(/[\s:/]/).pop();
+function logoImg(sym,dm){const S=[`logos/${encodeURIComponent(sym)}.webp`,dm&&`https://www.google.com/s2/favicons?domain=${encodeURIComponent(dm)}&sz=128`].filter(Boolean);return `<img alt="" loading="lazy" src="${S[0]}" data-alt="${S.slice(1).join('|')}">`}
+function logo(p,sz,col){const k=symKey(p.sym);if(FUT[k])return `<span class="tk tkf" style="width:${sz}px;height:${sz}px;color:${col}">${futSvg(k,sz)}</span>`;
+ return `<span class="tk" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.4)}px;color:${col}"><b>${esc(k.slice(0,1))}</b>${logoImg(k,p.domain)}</span>`}
+function mini(sym){const k=symKey(sym);if(FUT[k])return `<span class="ml">${futSvg(k,18)}</span>`;return `<span class="ml"><img alt="" loading="lazy" src="logos/${encodeURIComponent(k)}.webp"></span>`}
+document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.parentNode&&i.parentNode.classList.contains('tk')){i.classList.toggle('fav',i.src.includes('favicons'));i.parentNode.classList.add('hl')}},true);
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.parentNode)return;if(i.parentNode.classList.contains('ml')){i.parentNode.remove();return}if(!i.parentNode.classList.contains('tk'))return;const a=(i.dataset.alt||'').split('|').filter(Boolean);if(a.length){i.dataset.alt=a.slice(1).join('|');i.src=a[0]}else i.remove()},true);
+
+/* admin only: who is online right now and how many are registered */
+let online=0,regs=null;
+function admPaint(){const a=$('adm');if(!a)return;a.hidden=!isAdmin();if(!isAdmin())return;$('admOn').textContent=online;$('admReg').textContent=regs?regs.members:'…'}
+async function admLoad(){if(!sb||!isAdmin())return;const {data,error}=await sb.rpc('admin_stats');if(!error)regs=data;admPaint()}
+function presence(){const ch=sb.channel('online',{config:{presence:{key:user.id}}});
+ ch.on('presence',{event:'sync'},()=>{online=Object.keys(ch.presenceState()).length;admPaint()})
+  .subscribe(st=>{if(st==='SUBSCRIBED')ch.track({at:Date.now()})});
+ if(isAdmin()){admLoad();setInterval(admLoad,60000)}}
+function statsSheet(){if(!isAdmin())return;sheet(`<h3 style="font-size:22px">החברים שלך</h3><p class="mut" style="margin:4px 0 0;font-size:14px">רק אתה רואה את המספרים האלה.</p>
+ <div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><span>מחוברים עכשיו</span><b class="n up">${online}</b></div><div><span>רשומים</span><b class="n">${regs?regs.members:'…'}</b></div><div><span>חברי VIP</span><b class="n">${regs?regs.vip:'…'}</b></div><div><span>נרשמו היום</span><b class="n">${regs?regs.today:'…'}</b></div></div>
+ ${ADB?`<h4 style="margin:16px 0 6px">החברים</h4><div id="memList">${Object.entries(members).sort((a,b)=>(b[1].joined||0)-(a[1].joined||0)).map(([id,m])=>`<div class="card" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:6px"><span class="me" style="width:34px;height:34px;font-size:14px">${esc((m.name||'?').slice(0,1))}</span><b style="flex:1">${esc(m.name||'חבר')}${id===myId?' (אתה)':''}</b>${id===myId?'<span class="chip cg">מנהל</span>':`<button class="chip ${artVip.includes(id)?'cg':'cb'}" data-vipt="${esc(id)}">${artVip.includes(id)?'VIP ✓':'הפוך ל-VIP'}</button>`}</div>`).join('')||'<p class="mut">עוד אין חברים רשומים.</p>'}</div>`:''}<button class="btn b2" id="stR">רענון</button>`);
+ if(ADB)$('memList').onclick=async ev=>{const b=ev.target.closest('[data-vipt]');if(!b)return;const id=b.dataset.vipt,ids=artVip.includes(id)?artVip.filter(x=>x!==id):[...artVip,id];try{await ADB.doc('content/vip').set({ids})}catch(err){toast('השמירה נכשלה.');return}artVip=ids;statsSheet()};$('stR').onclick=async()=>{if(!ADB)await admLoad();statsSheet()}}
+
+/* share switch */
+async function setShare(v){try{if(ADB)await ADB.doc('content/share').set({asher:v});else if(sb){const {error}=await sb.from('content').upsert({key:'share',value:{asher:v}});if(error)throw error}}catch(err){toast('השמירה נכשלה.');return}shareAsher=v;renderAll();statsSheet()}
+/* ===== personal accounts through the viewer's Claude account (when opened from the Claude link) ===== */
+let ADB=null,AU=null,myId=null,ownerId=null,members={},chatDocs={},artVip=[],artTrades={},myChat=null;
+const ART=!HOSTED&&!!(window.claude&&window.claude.use);
+function artChat(){const out=[];Object.entries(chatDocs).forEach(([uid,d])=>(d.msgs||[]).forEach(m=>{const own=uid===ownerId;out.push({...(m.body||{}),t:m.kind==='msg'?(uid===myId?'me':'msg'):m.kind,text:m.kind==='msg'?(m.body&&m.body.text):(m.body&&m.body.text),who:own?'Asher5690':((members[uid]&&members[uid].name)||'חבר'),time:hhmm(m.ts),ts:m.ts})}));return out.sort((a,b)=>a.ts-b.ts)}
+async function apiPost(kind,body){
+ if(ADB){const cur=(myChat&&myChat.msgs)||[];const msgs=[...cur,{id:Date.now().toString(36),kind,body,ts:Date.now()}].slice(-40);await ADB.doc('chat/'+myId).set({msgs});return}
+ const {error}=await sb.from('messages').insert({user_id:user.id,kind,body});if(error)throw error}
+async function apiAddTrade(row){if(ADB){const id='t'+Date.now().toString(36);await ADB.doc('trades/'+id).set({...row,id,created:Date.now()});return {id}}
+ const {data,error}=await sb.from('trades').insert(row).select().single();if(error)throw error;return data}
+async function apiUpdTrade(p,patch){if(ADB){const base=artTrades[p.id]||{...P.find(x=>x.id===p.id)};await ADB.doc('trades/'+p.id).set({...base,...patch,id:p.id,updated:Date.now()});return}
+ const {error}=await sb.from('trades').update({...patch,updated_at:new Date().toISOString()}).eq('id',p.id);if(error)throw error}
+async function artSetName(n){await ADB.collection('data/users/'+myId).doc('profile').set({name:n,kind:'p'});try{await ADB.doc('members/'+myId).set({name:n,joined:(members[myId]&&members[myId].joined)||Date.now()})}catch(err){}}
+function meBadge(){const n=myName();if(n)document.querySelectorAll('.meB').forEach(b=>b.textContent=n.slice(0,1))}
+function artMerge(){Object.values(artTrades).forEach(d=>{const n=norm({...d,id:String(d.id)});const i=P.findIndex(x=>x.id===n.id);if(i>=0)P[i]=n;else P.push(n);if(px[n.sym]==null)px[n.sym]=n.last})}
+function nameSheet(){sheet(`<h3 style="font-size:24px">ברוכים הבאים!</h3><p class="mut" style="margin:6px 0 0">זה החשבון האישי שלך באפליקציה. איך לקרוא לך בצ'אט?</p><div class="f"><label for="nmIn">השם שלך</label><input id="nmIn" maxlength="30" autocomplete="nickname"></div><button class="btn b1" id="nmSave">כניסה לאפליקציה</button>`);
+ $('nmSave').onclick=async()=>{const n=$('nmIn').value.trim().slice(0,30);if(!n){$('nmIn').focus();return}$('nmSave').disabled=true;try{await artSetName(n)}catch(err){$('nmSave').disabled=false;toast('השמירה נכשלה. נסו שוב.');return}prof.name=n;meBadge();close()}}
+async function artBoot(){
+ let db=null;try{db=await claude.use('db')}catch(err){}
+ if(!db){toast('כדי לקבל חשבון אישי, נכנסים עם חשבון Claude.');return}
+ const u=await claude.use('user');if(!u)return;
+ ADB=db;AU=u;myId=await u.id();const isOwn=(await u.isOwner())||false,own=isOwn||(typeof u.canEdit==='function'?await u.canEdit().catch(()=>false):false)||false;
+ prof={role:own?'admin':'member',name:''};tier=own?'vip':'free';manual=[];mine=[];
+ const T=setTimeout(()=>toast('החיבור איטי. מנסים שוב…'),10000);
+ if(isOwn){ownerId=myId;db.doc('content/owner').get().then(s=>{if(!s.exists||s.data().id!==myId)db.doc('content/owner').set({id:myId}).catch(()=>{})}).catch(()=>{})}
+ if(!isOwn)db.doc('content/owner').onSnapshot(s=>{ownerId=s.exists?s.data().id:null;chat()},()=>{});
+ db.doc('content/contact').onSnapshot(s=>{supContact=s.exists?(s.data().url||''):'';if($('s-me').classList.contains('on'))meScreen()},()=>{});
+ if(own)db.collection('support').onSnapshot(s=>{support={};s.docs.forEach(d=>support[d.id]=d.data());if($('s-me').classList.contains('on'))meScreen()},()=>{});
+ else db.doc('support/'+myId).onSnapshot(s=>{support[myId]=s.exists?s.data():{msgs:[]};if($('s-me').classList.contains('on'))meScreen()},()=>{});
+ db.doc('content/share').onSnapshot(s=>{shareAsher=!!(s.exists&&s.data().asher);renderAll()},()=>{});
+ db.doc('content/vip').onSnapshot(s=>{artVip=s.exists?(s.data().ids||[]):[];if(regs)regs.vip=artVip.length;if(!own){const nt=artVip.includes(myId)?'vip':'free';if(nt!==tier){tier=nt;renderAll()}}admPaint()},()=>{});
+ db.collection('members').onSnapshot(s=>{clearTimeout(T);members={};s.docs.forEach(d=>members[d.id]=d.data());regs={members:s.docs.length,vip:artVip.length,today:s.docs.filter(d=>(d.data().joined||0)>=new Date().setHours(0,0,0,0)).length};chat();admPaint()},()=>{});
+ db.collection('chat').onSnapshot(s=>{chatDocs={};s.docs.forEach(d=>{chatDocs[d.id]=d.data();if(d.id===myId)myChat=d.data()});chat();const sc=$('s-chat');if(sc.classList.contains('on'))sc.scrollTop=sc.scrollHeight},()=>{});
+ db.collection('trades').onSnapshot(s=>{artTrades={};s.docs.forEach(d=>artTrades[d.id]=d.data());artMerge();renderAll()},()=>{});
+ db.collection('data/users/'+myId).onSnapshot(s=>{clearTimeout(T);const ds=s.docs.map(d=>d.data());const p=ds.find(x=>x.kind==='p');
+  const st=ds.find(x=>x.kind==='s');if(st&&st.acct){acct=st.acct;if(st.amt)amt=st.amt}
+  manual=ds.filter(x=>x.kind==='j').map(j=>({...j,id:String(j.id)}));
+  if(p){prof.name=p.name;meBadge();if(!members[myId]&&!window.__memSync){window.__memSync=1;setTimeout(()=>{if(!members[myId])ADB.doc('members/'+myId).set({name:p.name,joined:Date.now()}).catch(()=>{})},1500)}}else if(!s.metadata||!s.metadata.fromCache){if(!$('nmIn'))nameSheet()}
+  jRender()},()=>{});
+ try{const rm=await claude.use('room');if(rm){rm.presence({here:1});rm.onPeers(ps=>{online=(ps||[]).length;admPaint()})}}catch(err){}
+ renderAll();admPaint()}
+
+/* ===== personal area ===== */
+let prevTab='chat',acct=JSON.parse(localStorage.getItem('vip.acct')||'null')||{size:null,risk:1},support={},supContact='';
+const IC={
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+ wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>',
+ calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+ cap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>',
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.3 0 4 1.3 4.6 4"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+ out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h11"/></svg>'};
+const row=(k,ic,ti,sub,extra='')=>`<button data-mi="${k}"><span class="ic">${IC[ic]}</span><span style="flex:1;min-width:0"><b>${ti}</b>${sub?`<small>${sub}</small>`:''}</span>${extra}<span class="chev">‹</span></button>`;
+const myName=()=>(prof&&prof.name)||localStorage.getItem('vip.name')||'';
+function saveAcct(){localStorage.setItem('vip.acct',JSON.stringify(acct));if(ADB)ADB.collection('data/users/'+myId).doc('settings').set({kind:'s',acct,amt}).catch(()=>{})}
+function weekStats(){const since=Date.now()-7*864e5,C=mineRows().filter(p=>p.kind==='closed'&&Date.parse(p.date||0)>=since),real=C.reduce((a,p)=>a+usd(p),0),w=C.filter(p=>plp(p)>0).length;
+ const best=C.slice().sort((a,b)=>usd(b)-usd(a))[0],worst=C.slice().sort((a,b)=>usd(a)-usd(b))[0];return {C,real,w,best,worst}}
+function unreadSup(){if(isAdmin())return Object.values(support).filter(d=>d.msgs&&d.msgs.length&&d.msgs[d.msgs.length-1].from==='u').length;
+ const d=support[myId||'me'];return d&&d.msgs&&d.msgs.length&&d.msgs[d.msgs.length-1].from==='a'&&!(d.seen>=d.msgs[d.msgs.length-1].ts)?1:0}
+function meScreen(){const nm=myName(),ws=weekStats(),un=unreadSup(),risk=acct.size?acct.size*acct.risk/100:null;
+ $('meBody').innerHTML=`<div class="pcard"><span class="av2">${esc((nm||'?').slice(0,1))}</span><div style="flex:1;min-width:0"><h3 style="font-size:21px">${esc(nm||'בלי שם עדיין')}</h3><span class="chip ${isAdmin()?'cg':vip()?'cg':'cb'}" style="margin-top:4px">${isAdmin()?'מנהל':vip()?'מנוי VIP':'מנוי חינם'}</span></div><button class="chip cb" data-mi="name">עריכה</button></div>
+ <div class="sec">המסחר שלי</div><div class="lst">
+  ${row('acct','wallet','גודל החשבון והסיכון',acct.size?`$${acct.size.toLocaleString('en-US')} · ${acct.risk}% לעסקה = $${Math.round(risk).toLocaleString('en-US')}`:'לא הוגדר עדיין')}
+  ${row('calc','calc','מחשבון פוזיציה','כמה מניות לקנות לפי הסיכון שלך')}
+  ${row('week','cal','הסיכום השבועי שלי',ws.C.length?`${ws.C.length} עסקאות נסגרו · ${$f(ws.real)}`:'עוד אין עסקאות שנסגרו השבוע')}
+ </div>
+ <div class="sec">קשר עם המנהל</div><div class="lst">
+  ${isAdmin()?row('inbox','chat','פניות מחברים','כל ההודעות שהחברים שלחו לך',un?`<span class="badge">${un}</span>`:''):row('sup','chat','שליחת הודעה למנהל','יש בעיה או שאלה? Asher עונה אישית',un?`<span class="badge">${un}</span>`:'')}
+  ${supContact&&!isAdmin()?row('ext','link','דרך נוספת ליצור קשר','פתיחת הקישור של המנהל'):''}
+  ${isAdmin()?row('contact','link','קישור ליצירת קשר',supContact?esc(supContact):'וואטסאפ או דיסקורד שלך, לא חובה'):''}
+ </div>
+ ${isAdmin()?`<div class="sec">ניהול</div><div class="lst">${row('members','users','החברים שלך',(regs?regs.members:'…')+' רשומים · '+online+' מחוברים')}</div>`:''}
+ <div class="sec">למידה וחשבון</div><div class="lst">
+  ${row('learn','cap','השיעורים שלי',`${watched.size} מתוך ${D.lessons.length} שיעורים`)}
+  ${isAdmin()||vip()?'':row('vip','star','הצטרפות ל-VIP','עסקאות הבוט, הניתוחים ובוט ה-AI')}
+  ${sb?`<button data-mi="logout" class="out"><span class="ic" style="color:var(--co);border-color:#6b3040">${IC.out}</span><span style="flex:1"><b>התנתקות</b></span></button>`:''}
+ </div>
+ ${!sb&&!ADB?`<div class="card" style="margin-top:14px"><b>מצב הדגמה</b><p class="mut" style="margin:4px 0 10px;font-size:14px">כך רואים את האפליקציה כחבר חינמי או כחבר VIP.</p><div class="pick" id="tierPick">${[['free','חינם'],['vip','VIP']].map(([k,tx])=>`<button type="button" aria-pressed="${tier===k}" data-t="${k}">${tx}</button>`).join('')}</div></div>`:''}
+ <p class="demo" style="text-align:start">⚠️ לא המלצת השקעה · תוכן לימודי בלבד. מסחר כרוך בסיכון להפסד כספי.</p>`;
+ const tp=$('tierPick');if(tp)tp.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tier=b.dataset.t;sv('tier',tier);renderAll();meScreen()}}
+function nameEdit(){sheet(`<h3 style="font-size:22px">השם שלך</h3><div class="f"><label for="pfName">השם שמופיע בצ'אט</label><input id="pfName" maxlength="30" value="${esc(myName())}"></div><button class="btn b1" id="pfSave">שמירה</button>`);
+ $('pfSave').onclick=async()=>{const n=$('pfName').value.trim().slice(0,30);if(!n)return;try{if(ADB)await artSetName(n);else if(sb){const {error}=await sb.from('profiles').update({name:n}).eq('id',user.id);if(error)throw error}else localStorage.setItem('vip.name',n)}catch(err){toast('השמירה נכשלה.');return}if(prof)prof.name=n;meBadge();close();meScreen();toast('השם נשמר')}}
+function acctSheet(){sheet(`<h3 style="font-size:22px">גודל החשבון והסיכון</h3><p class="mut" style="margin:4px 0 0;font-size:14px">משמש את מחשבון הפוזיציה. נשמר רק אצלך.</p>
+ <div class="g2"><div class="f"><label for="acSize">גודל החשבון ($)</label><input id="acSize" inputmode="decimal" value="${acct.size??''}" placeholder="למשל 10000"></div><div class="f"><label for="acRisk">סיכון לעסקה (%)</label><input id="acRisk" inputmode="decimal" value="${acct.risk}"></div></div>
+ <div class="f"><label for="acAmt">סכום לכל עסקה בחישוב היומן ($)</label><input id="acAmt" inputmode="decimal" value="${amt}"></div><button class="btn b1" id="acSave">שמירה</button>`);
+ $('acSave').onclick=()=>{const s=Number($('acSize').value),r=Number($('acRisk').value),a=Number($('acAmt').value);if(s>0)acct.size=s;if(r>0&&r<=100)acct.risk=r;if(a>0){amt=a;localStorage.setItem('vip.amt',a)}saveAcct();close();renderAll();meScreen()}}
+function calcSheet(){sheet(`<h3 style="font-size:22px">מחשבון פוזיציה</h3><div class="g2"><div class="f"><label for="cSz">גודל החשבון ($)</label><input id="cSz" inputmode="decimal" value="${acct.size??''}"></div><div class="f"><label for="cRk">סיכון (%)</label><input id="cRk" inputmode="decimal" value="${acct.risk}"></div><div class="f"><label for="cEn">מחיר כניסה</label><input id="cEn" inputmode="decimal"></div><div class="f"><label for="cSl">סטופ</label><input id="cSl" inputmode="decimal"></div></div><div class="card" id="cOut" style="margin-top:12px" role="status">ממלאים כניסה וסטופ.</div>`);
+ const upd=()=>{const s=+$('cSz').value,r=+$('cRk').value,e=+$('cEn').value,l=+$('cSl').value;if(!(s>0&&r>0&&e>0&&l>0)||e===l){$('cOut').textContent='ממלאים גודל חשבון, סיכון, כניסה וסטופ.';return}
+  const rd=s*r/100,per=Math.abs(e-l),q=Math.floor(rd/per);$('cOut').innerHTML=`<div class="row3"><span>כמות<b class="n">${q.toLocaleString('en-US')}</b></span><span>שווי הפוזיציה<b class="n">$${Math.round(q*e).toLocaleString('en-US')}</b></span><span>סיכון בפועל<b class="n dn">$${Math.round(q*per).toLocaleString('en-US')}</b></span></div>${q*e>s?'<p class="mut" style="margin:8px 0 0;font-size:13px">שווי הפוזיציה גדול מהחשבון: צריך מינוף או סטופ רחוק יותר.</p>':''}`};
+ ['cSz','cRk','cEn','cSl'].forEach(i=>$(i).addEventListener('input',upd))}
+function weekSheet(){const ws=weekStats();sheet(`<h3 style="font-size:22px">הסיכום השבועי שלי</h3><p class="mut" style="margin:4px 0 0;font-size:14px">7 הימים האחרונים, לפי היומן שלך.</p>
+ <div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><span>נסגרו</span><b class="n">${ws.C.length}</b></div><div><span>הצלחה</span><b class="n">${ws.C.length?Math.round(ws.w/ws.C.length*100)+'%':'—'}</b></div><div><span>רווח שמומש</span><b class="n ${ws.real>=0?'up':'dn'}" style="direction:ltr">${$f(ws.real)}</b></div><div><span>פתוחות עכשיו</span><b class="n">${mineRows().filter(p=>p.kind!=='closed').length}</b></div></div>
+ ${ws.best?`<div class="card" style="margin-top:10px"><b>העסקה הכי טובה:</b> ${esc(ws.best.sym)} <span class="n ${usd(ws.best)>=0?'up':'dn'}">${$f(usd(ws.best))}</span><br><b>העסקה הכי חלשה:</b> ${esc(ws.worst.sym)} <span class="n ${usd(ws.worst)>=0?'up':'dn'}">${$f(usd(ws.worst))}</span></div>`:'<div class="card" style="margin-top:10px">עוד אין עסקאות שנסגרו השבוע. כשתסגור עסקה ביומן, הסיכום יתמלא לבד.</div>'}`)}
+/* support: private thread between a member and the admin */
+async function supSend(uid,text,from){const d=support[uid]||{msgs:[]},msgs=[...(d.msgs||[]),{from,text:text.slice(0,800),ts:Date.now()}].slice(-60);
+ if(ADB){await ADB.doc('support/'+uid).set({msgs,name:from==='u'?myName():(d.name||''),seen:d.seen||0})}
+ else if(sb){const {error}=await sb.from('support').insert({user_id:uid,from_admin:from==='a',body:text.slice(0,800)});if(error)throw error;await supLoad()}
+ else{support[uid]={...d,msgs};localStorage.setItem('vip.sup',JSON.stringify(support[uid]))}
+ support[uid]={...d,msgs}}
+async function supLoad(){if(!sb)return;const {data}=await sb.from('support').select('*').order('created_at');support={};(data||[]).forEach(r=>{const d=support[r.user_id]||(support[r.user_id]={msgs:[],name:r.author||''});d.msgs.push({from:r.from_admin?'a':'u',text:r.body,ts:Date.parse(r.created_at)});if(!r.from_admin&&r.author)d.name=r.author})}
+function threadSheet(uid,title){const d=support[uid]||{msgs:[]};const mine=!isAdmin();
+ sheet(`<h3 style="font-size:22px">${esc(title)}</h3><p class="mut" style="margin:4px 0 8px;font-size:14px">${mine?'רק אתה והמנהל רואים את השיחה הזו.':'שיחה פרטית עם החבר.'}</p><div class="thread" id="thr">${(d.msgs||[]).map(m=>`<div class="${m.from==='u'?'q':'a'}">${esc(m.text)}<time>${m.from==='a'?'Asher · ':''}${hhmm(m.ts)}</time></div>`).join('')||'<p class="mut">עוד אין הודעות. כתבו מה קרה, ונחזור אליכם.</p>'}</div>
+ <div class="f"><label for="supIn">ההודעה שלך</label><textarea id="supIn" rows="3" maxlength="800"></textarea></div><button class="btn b1" id="supSend">שליחה</button>`);
+ const th=$('thr');th.scrollTop=th.scrollHeight;
+ if(mine&&ADB&&d.msgs&&d.msgs.length){ADB.doc('support/'+uid).set({...d,seen:Date.now()}).catch(()=>{})}
+ $('supSend').onclick=async()=>{const v=$('supIn').value.trim();if(!v)return;$('supSend').disabled=true;try{await supSend(uid,v,mine?'u':'a')}catch(err){$('supSend').disabled=false;toast(supContact?'השליחה נכשלה. אפשר לפנות דרך הקישור של המנהל.':'השליחה נכשלה. נסו שוב מאוחר יותר.');return}threadSheet(uid,title);meScreen()}}
+function inboxSheet(){const L=Object.entries(support).filter(([,d])=>d.msgs&&d.msgs.length).sort((a,b)=>b[1].msgs[b[1].msgs.length-1].ts-a[1].msgs[a[1].msgs.length-1].ts);
+ sheet(`<h3 style="font-size:22px">פניות מחברים</h3><div class="lst" style="margin-top:10px" id="inb">${L.map(([id,d])=>{const last=d.msgs[d.msgs.length-1];return `<button data-th="${esc(id)}"><span class="ic">${IC.user}</span><span style="flex:1;min-width:0"><b>${esc(d.name||(members[id]&&members[id].name)||'חבר')}</b><small>${esc(last.text.slice(0,60))}</small></span>${last.from==='u'?'<span class="badge">חדש</span>':''}<span class="chev">‹</span></button>`}).join('')||'<p class="mut" style="padding:14px">אין פניות כרגע.</p>'}</div>`);
+ $('inb').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const id=b.dataset.th,d=support[id];threadSheet(id,d.name||(members[id]&&members[id].name)||'חבר')}}
+function contactSheet(){sheet(`<h3 style="font-size:22px">קישור ליצירת קשר</h3><p class="mut" style="margin:4px 0 0;font-size:14px">למשל קישור וואטסאפ (https://wa.me/972...) או הזמנה לדיסקורד. החברים יראו כפתור שפותח אותו.</p><div class="f"><label for="ctIn">קישור</label><input id="ctIn" inputmode="url" value="${esc(supContact)}" placeholder="https://wa.me/9725..."></div><button class="btn b1" id="ctSave">שמירה</button>`);
+ $('ctSave').onclick=async()=>{const v=$('ctIn').value.trim();if(v&&!/^https:\/\//.test(v)){toast('הקישור צריך להתחיל ב-https://');return}try{if(ADB)await ADB.doc('content/contact').set({url:v});else if(sb){const {error}=await sb.from('content').upsert({key:'contact',value:{url:v}});if(error)throw error}}catch(err){toast('השמירה נכשלה.');return}supContact=v;close();meScreen()}}
+function meAction(k){if(k==='name')nameEdit();else if(k==='acct')acctSheet();else if(k==='calc')calcSheet();else if(k==='week')weekSheet();
+ else if(k==='sup')threadSheet(myId||'me','שליחת הודעה למנהל');else if(k==='inbox')inboxSheet();else if(k==='contact')contactSheet();
+ else if(k==='ext'){if(/^https:\/\//.test(supContact))window.open(supContact,'_blank','noopener')}else if(k==='members')statsSheet();else if(k==='learn')go('academy');else if(k==='vip')up();
+ else if(k==='logout')sb.auth.signOut().then(()=>location.reload())}
+const SC=['chat','trades','academy','bot','journal','me'];
+function go(k){if(!SC.includes(k))k='chat';if(k==='me'){const cur=SC.find(s=>$('s-'+s).classList.contains('on'));if(cur&&cur!=='me')prevTab=cur;meScreen()}SC.forEach(s=>$('s-'+s).classList.toggle('on',s===k));document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.go===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(location.hash.slice(1)!==k)history.replaceState(null,'','#'+k);if(k==='chat'){const s=$('s-chat');s.scrollTop=s.scrollHeight}}
+function seg(g,v){if(g==='tr'){tSeg=v;trades();return}document.querySelectorAll(`[data-seg="${g}"] button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));document.querySelectorAll(`[data-pane^="${g}:"]`).forEach(p=>p.hidden=p.dataset.pane!==g+':'+v)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-v],[data-news],[data-vid],[data-up],[data-q],[data-track],[data-pos],[data-jf],[data-copy],[data-edit],[data-newtrade],[data-closetrade],[data-logout],[data-amt],[data-stats],[data-addj],[data-share],[data-mi],[data-back]');if(!el)return;
+ if(el.dataset.stats){statsSheet();return}
+ if(el.dataset.mi){meAction(el.dataset.mi);return}
+ if(el.dataset.back){go(prevTab);return}
+ if(el.dataset.addj){jForm(null);return}
+ if(el.dataset.share){setShare(!shareAsher);return}
+ if(el.dataset.amt){sheet(`<h3 style="font-size:22px">כמה כסף לכל עסקה?</h3><p class="mut" style="margin:4px 0 0;font-size:14px">היומן מחשב את הרווח וההפסד בדולרים לפי הסכום הזה. בעסקה שהוספת עם כמות מניות, החישוב לפי הכמות.</p><div class="f"><label for="amtIn">סכום לעסקה ($)</label><input id="amtIn" inputmode="decimal" value="${amt}"></div><div class="pick" id="amtPk">${[500,1000,5000,10000].map(a=>`<button type="button" aria-pressed="${a===amt}" data-a="${a}">$${a.toLocaleString('en-US')}</button>`).join('')}</div><button class="btn b1" id="amtSave">שמירה</button>`);
+  $('amtPk').onclick=ev=>{const b=ev.target.closest('[data-a]');if(b)$('amtIn').value=b.dataset.a};
+  $('amtSave').onclick=()=>{const v=Number($('amtIn').value);if(!(v>0))return;amt=v;localStorage.setItem('vip.amt',v);close();jRender()};return}
+ if(el.dataset.newtrade){tradeForm();return}
+ if(el.dataset.closetrade){closeTradeForm(P.find(x=>x.id===el.dataset.closetrade));return}
+ if(el.dataset.logout){sb.auth.signOut().then(()=>location.reload());return}
+ if(el.dataset.go){go(el.dataset.go);return}
+ if(el.dataset.v){const g=el.closest('[data-seg]');if(g)seg(g.dataset.seg,el.dataset.v);return}
+ if(el.dataset.up){up();return}
+ if(el.dataset.vid){video(el.dataset.vid);return}
+ if(el.dataset.q){ask(el.dataset.q);return}
+ if(el.dataset.jf){jf=el.dataset.jf;jRender();return}
+ if(el.dataset.copy){const p=P.find(x=>x.id===el.dataset.copy);jForm({sym:p.sym,side:p.side,entry:p.entry,stop:p.stop??'',target:p.target??'',exit:'',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'}),mood:'רגוע',note:'הועתק מ'+(p.src==='bot'?'הבוט':'העסקאות של Asher')});return}
+ if(el.dataset.edit){jForm(manual.find(x=>x.id===el.dataset.edit));return}
+ if(el.dataset.pos){posSheet(el.dataset.pos);return}
+ if(el.dataset.news!==undefined){const n=D.news[+el.dataset.news];sheet(`<span class="chip cb">${esc(n.ic)}</span><h3 style="font-size:23px;margin-top:8px">${esc(n.title)}</h3><p style="color:#d6defa;margin:10px 0 0">${esc(n.text)}</p><p class="mut" style="font-size:13px;margin-top:12px">מקורות: ${esc(n.src)}</p>`);return}
+ if(el.dataset.track){sheet(vip()?`<h3 style="font-size:22px">${esc(el.dataset.track)}</h3><p class="mut" style="margin:8px 0 0">השיעורים של המסלול הזה מוקלטים עכשיו ויעלו לכאן בקרוב.</p>`:lockHTML('המסלול '+el.dataset.track))}});
+$('jAdd').onclick=()=>jForm(null);
+function renderAll(){tapeRender();chat();news();week();trades();academy();bot();aiRender();jRender()}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+go(location.hash.slice(1)||'chat');boot();
+}
+</script>
+</body>
+</html>
