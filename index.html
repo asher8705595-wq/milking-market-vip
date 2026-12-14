@@ -482,7 +482,7 @@ const hhmm=t=>new Date(t).toLocaleTimeString('he-IL',{timeZone:'Asia/Jerusalem',
 const numOrNull=v=>v==null||v===''?null:Number(v);
 function norm(t){return {...t,id:String(t.id),entry:Number(t.entry),stop:numOrNull(t.stop),target:numOrNull(t.target),last:t.last==null?Number(t.entry):Number(t.last),prev:numOrNull(t.prev),exit:numOrNull(t.exit)}}
 function fromRow(r){const b=r.body||{};const who=r.author||'חבר';if(r.kind==='msg')return {t:r.user_id===(user&&user.id)?'me':'msg',who,text:b.text,time:hhmm(r.created_at)};return {...b,t:r.kind,who,time:hhmm(r.created_at)}}
-function loadLib(){return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function loadLib(){return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function boot(){
  if(!HOSTED){renderAll();liveBadge(false);connectLive();if(ART)artBoot();return}
  renderAll();
@@ -495,7 +495,7 @@ function loginSheet(){sheet(`<h3 style="font-size:24px">כניסה לחולבי�
  $('sx').hidden=true;
  $('lgBtn').onclick=async()=>{const m=$('lgMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){$('lgNote').textContent='צריך כתובת מייל תקינה.';return}
   $('lgBtn').disabled=true;const {error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});$('lgBtn').disabled=false;
-  $('lgNote').textContent=error?'השליחה נכשלה. נסו שוב בעוד דקה.':'שלחנו קישור ל-'+m+'. פותחים אותו מהטלפון הזה.'}}
+  $('lgNote').textContent=error?'השליחה נכשלה: '+(error.message||error.status||'')+'.':'שלחנו קישור ל-'+m+'. פותחים אותו מהטלפון הזה.'}}
 async function start(){$('sx').hidden=false;close();
  const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).single();prof=p||{};tier=(prof.vip||prof.role==='admin')?'vip':'free';
  const [tr,ms,ct]=await Promise.all([sb.from('trades').select('*').order('created_at'),sb.from('messages').select('*').order('created_at',{ascending:false}).limit(150),sb.from('content').select('*')]);
