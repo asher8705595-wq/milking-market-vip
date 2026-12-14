@@ -491,11 +491,17 @@ async function boot(){
   sb.auth.onAuthStateChange((ev,s)=>{if(s&&!user){user=s.user;start()}});
   if(session){user=session.user;await start()}else loginSheet();
  }catch(err){toast('אין חיבור לשרת. בודקים את האינטרנט ומנסים שוב.')}}
-function loginSheet(){sheet(`<h3 style="font-size:24px">כניסה לחולבים את השוק</h3><p class="mut" style="margin:6px 0 0">בלי סיסמה: שולחים לך קישור כניסה למייל.</p><div class="f"><label for="lgMail">המייל שלך</label><input id="lgMail" type="email" autocomplete="email" inputmode="email" placeholder="name@gmail.com"></div><button class="btn b1" id="lgBtn">שליחת קישור כניסה</button><p class="demo" id="lgNote"></p>`);
+function loginSheet(){sheet(`<h3 style="font-size:24px">כניסה לחולבים את השוק</h3><p class="mut" style="margin:6px 0 0">מייל וסיסמה. בפעם הראשונה לוחצים "הרשמה".</p><div class="f"><label for="lgMail">המייל שלך</label><input id="lgMail" type="email" autocomplete="email" inputmode="email" placeholder="name@gmail.com"></div><div class="f"><label for="lgPass">סיסמה (לפחות 6 תווים)</label><input id="lgPass" type="password" autocomplete="current-password"></div><button class="btn b1" id="lgBtn">כניסה</button><button class="btn" id="lgReg" style="margin-top:8px">הרשמה</button><p class="demo" id="lgNote"></p>`);
  $('sx').hidden=true;
- $('lgBtn').onclick=async()=>{const m=$('lgMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){$('lgNote').textContent='צריך כתובת מייל תקינה.';return}
-  $('lgBtn').disabled=true;const {error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});$('lgBtn').disabled=false;
-  $('lgNote').textContent=error?'השליחה נכשלה: '+(error.message||error.status||'')+'.':'שלחנו קישור ל-'+m+'. פותחים אותו מהטלפון הזה.'}}
+ const go=async(reg)=>{const m=$('lgMail').value.trim(),pw=$('lgPass').value;if(!/^\S+@\S+\.\S+$/.test(m)){$('lgNote').textContent='צריך כתובת מייל תקינה.';return}
+  if(pw.length<6){$('lgNote').textContent='הסיסמה צריכה לפחות 6 תווים.';return}
+  $('lgBtn').disabled=$('lgReg').disabled=true;$('lgNote').textContent='רגע...';
+  const r=reg?await sb.auth.signUp({email:m,password:pw,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email:m,password:pw});
+  $('lgBtn').disabled=$('lgReg').disabled=false;const e=r.error;
+  if(e){const t=String(e.message||'');$('lgNote').textContent=/invalid login/i.test(t)?'מייל או סיסמה לא נכונים. בפעם הראשונה לוחצים "הרשמה".':/already registered/i.test(t)?'המייל הזה כבר רשום. לוחצים "כניסה".':'לא הצליח: '+t;return}
+  if(reg&&!r.data.session){$('lgNote').textContent='נרשמת. צריך לאשר את הקישור שנשלח למייל, ואז ללחוץ "כניסה".';return}
+  if(r.data.session&&!user){user=r.data.session.user;start()}};
+ $('lgBtn').onclick=()=>go(false);$('lgReg').onclick=()=>go(true)}
 async function start(){$('sx').hidden=false;close();
  const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).single();prof=p||{};tier=(prof.vip||prof.role==='admin')?'vip':'free';
  const [tr,ms,ct]=await Promise.all([sb.from('trades').select('*').order('created_at'),sb.from('messages').select('*').order('created_at',{ascending:false}).limit(150),sb.from('content').select('*')]);
