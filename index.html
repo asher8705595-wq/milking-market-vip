@@ -642,15 +642,16 @@ const numOrNull=v=>v==null||v===''?null:Number(v);
 function norm(t){return {...t,id:String(t.id),entry:Number(t.entry),stop:numOrNull(t.stop),target:numOrNull(t.target),last:t.last==null?Number(t.entry):Number(t.last),prev:numOrNull(t.prev),exit:numOrNull(t.exit)}}
 function fromRow(r){const b=r.body||{};const who=r.author||'חבר';if(r.kind==='msg')return {t:r.user_id===(user&&user.id)?'me':'msg',who,text:b.text,setup:b.setup,time:hhmm(r.created_at)};return {...b,t:r.kind,who,time:hhmm(r.created_at)}}
 function loadLib(){return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+const RECOV=/type=recovery/.test(location.hash)||/type=recovery/.test(location.search);
 async function boot(){
  if(!HOSTED){renderAll();liveBadge(false);connectLive();if(ART)artBoot();return}
  renderAll();
  try{await loadLib();sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
   const {data:{session}}=await sb.auth.getSession();
-  sb.auth.onAuthStateChange((ev,s)=>{if(s&&!user){user=s.user;start()}});
-  if(session){user=session.user;await start()}else loginSheet();
+  let recov=RECOV;sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY')recov=true;if(s&&!user){user=s.user;Promise.resolve(start()).then(()=>{if(recov){recov=false;passSheet(true)}})}else if(recov&&user){recov=false;passSheet(true)}});
+  if(session){user=session.user;await start();if(recov){recov=false;passSheet(true)}}else loginSheet();
  }catch(err){toast('אין חיבור לשרת. בודקים את האינטרנט ומנסים שוב.')}}
-function loginSheet(){sheet(`<h3 style="font-size:24px">כניסה לחולבים את השוק</h3><p class="mut" style="margin:6px 0 0">מייל וסיסמה. בפעם הראשונה לוחצים "הרשמה".</p><div class="f"><label for="lgMail">המייל שלך</label><input id="lgMail" type="email" autocomplete="email" inputmode="email" placeholder="name@gmail.com"></div><div class="f"><label for="lgPass">סיסמה (לפחות 6 תווים)</label><input id="lgPass" type="password" autocomplete="current-password"></div><button class="btn b1" id="lgBtn">כניסה</button><button class="btn" id="lgReg" style="margin-top:8px">הרשמה</button><p class="demo" id="lgNote"></p>`);
+function loginSheet(){sheet(`<h3 style="font-size:24px">כניסה לחולבים את השוק</h3><p class="mut" style="margin:6px 0 0">מייל וסיסמה. בפעם הראשונה לוחצים "הרשמה".</p><div class="f"><label for="lgMail">המייל שלך</label><input id="lgMail" type="email" autocomplete="email" inputmode="email" placeholder="name@gmail.com"></div><div class="f"><label for="lgPass">סיסמה (לפחות 6 תווים)</label><input id="lgPass" type="password" autocomplete="current-password"></div><button class="btn b1" id="lgBtn">כניסה</button><button class="btn" id="lgReg" style="margin-top:8px">הרשמה</button><button type="button" id="lgForgot" style="display:block;margin:10px auto 0;color:var(--aq);font-weight:700;font-size:14px;min-height:40px;padding:0 12px">שכחתי סיסמה</button><p class="demo" id="lgNote" role="status"></p>`);
  $('sx').hidden=true;
  const go=async(reg)=>{const m=$('lgMail').value.trim(),pw=$('lgPass').value;if(!/^\S+@\S+\.\S+$/.test(m)){$('lgNote').textContent='צריך כתובת מייל תקינה.';return}
   if(pw.length<6){$('lgNote').textContent='הסיסמה צריכה לפחות 6 תווים.';return}
@@ -660,7 +661,15 @@ function loginSheet(){sheet(`<h3 style="font-size:24px">כניסה לחולבי�
   if(e){const t=String(e.message||'');$('lgNote').textContent=/invalid login/i.test(t)?'מייל או סיסמה לא נכונים. בפעם הראשונה לוחצים "הרשמה".':/already registered/i.test(t)?'המייל הזה כבר רשום. לוחצים "כניסה".':'לא הצליח: '+t;return}
   if(reg&&!r.data.session){$('lgNote').textContent='נרשמת. צריך לאשר את הקישור שנשלח למייל, ואז ללחוץ "כניסה".';return}
   if(r.data.session&&!user){user=r.data.session.user;start()}};
- $('lgBtn').onclick=()=>go(false);$('lgReg').onclick=()=>go(true)}
+ $('lgBtn').onclick=()=>go(false);$('lgReg').onclick=()=>go(true);
+ $('lgForgot').onclick=async()=>{const m=$('lgMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){$('lgNote').textContent='כותבים למעלה את המייל שנרשמת איתו, ואז לוחצים "שכחתי סיסמה".';$('lgMail').focus();return}
+  const b=$('lgForgot');b.disabled=true;$('lgNote').textContent='שולח...';const {error}=await sb.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});b.disabled=false;
+  $('lgNote').textContent=error?(/rate|seconds/i.test(String(error.message))?'נשלח כבר קישור. מחכים דקה ומנסים שוב.':'לא הצליח: '+error.message):'אם המייל רשום, שלחנו אליו קישור לאיפוס הסיסמה. פותחים את הקישור מהמכשיר הזה ובוחרים סיסמה חדשה.'}}
+function passSheet(rec){sheet(`<h3 style="font-size:24px">${rec?'בחירת סיסמה חדשה':'שינוי סיסמה'}</h3><p class="mut" style="margin:6px 0 0">${rec?'נכנסת דרך קישור האיפוס. בוחרים סיסמה חדשה ושומרים.':'הסיסמה החדשה תעבוד מהכניסה הבאה.'}</p><div class="f"><label for="npA">סיסמה חדשה (לפחות 6 תווים)</label><input id="npA" type="password" autocomplete="new-password"></div><div class="f"><label for="npB">שוב, לאימות</label><input id="npB" type="password" autocomplete="new-password"></div><button class="btn b1" id="npSave">שמירת הסיסמה</button><p class="demo" id="npNote" role="status"></p>`);
+ $('npSave').onclick=async()=>{const a=$('npA').value,b=$('npB').value;if(a.length<6){$('npNote').textContent='הסיסמה צריכה לפחות 6 תווים.';return}if(a!==b){$('npNote').textContent='שתי הסיסמאות לא זהות.';return}
+  $('npSave').disabled=true;$('npNote').textContent='שומר...';const {error}=await sb.auth.updateUser({password:a});$('npSave').disabled=false;
+  if(error){$('npNote').textContent=/different|same/i.test(String(error.message))?'זו הסיסמה הקודמת. בוחרים סיסמה אחרת.':'לא נשמר: '+error.message;return}
+  if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname+'#chat');close();toast('הסיסמה עודכנה')}}
 async function start(){$('sx').hidden=false;close();
  const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).single();prof=p||{};tier=(prof.vip||prof.role==='admin')?'vip':'free';
  const [tr,ms,ct]=await Promise.all([sb.from('trades').select('*').order('created_at'),sb.from('messages').select('*').order('created_at',{ascending:false}).limit(150),sb.from('content').select('*')]);
@@ -709,7 +718,7 @@ function profileRemote(){sheet(`<div style="display:flex;gap:12px;align-items:ce
  <div class="f"><label for="pfName">השם שמופיע בצ'אט</label><input id="pfName" value="${esc(prof.name||'')}" maxlength="30"></div><button class="btn b2" id="pfSave">שמירת השם</button>
  ${vip()?'':'<button class="btn b1" data-up="1">הצטרפות ל-VIP</button>'}
  <div class="card" style="margin-top:12px"><b>שאלה או בעיה?</b><p class="mut" style="margin:4px 0 0;font-size:14px">כותבים ל-Asher5690 בצ'אט ומקבלים תשובה מבן אדם.</p></div>
- ${ADB?'<p class="mut" style="font-size:13px;margin:10px 0 0">החשבון שלך מחובר לחשבון ה-Claude שלך. היומן שלך פרטי: רק אתה רואה אותו.</p>':'<button class="btn b2" data-logout="1">יציאה מהחשבון</button>'}<p class="demo" style="text-align:start">⚠️ לא המלצת השקעה · תוכן לימודי בלבד. מסחר כרוך בסיכון להפסד כספי.</p>`);
+ ${ADB?'<p class="mut" style="font-size:13px;margin:10px 0 0">החשבון שלך מחובר לחשבון ה-Claude שלך. היומן שלך פרטי: רק אתה רואה אותו.</p>':'<button class="btn b2" data-pwchg="1">שינוי סיסמה</button><button class="btn b2" data-logout="1">יציאה מהחשבון</button>'}<p class="demo" style="text-align:start">⚠️ לא המלצת השקעה · תוכן לימודי בלבד. מסחר כרוך בסיכון להפסד כספי.</p>`);
  $('pfSave').onclick=async()=>{const n=$('pfName').value.trim().slice(0,30);if(!n)return;if(ADB){try{await artSetName(n)}catch(err){toast('השמירה נכשלה.');return}}else{const {error}=await sb.from('profiles').update({name:n}).eq('id',user.id);if(error){toast('השמירה נכשלה.');return}}prof.name=n;meBadge();close();toast('השם נשמר')}}
 function tvTape(){window.__tvTape=1;const run=document.querySelector('.tape .run');run.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';s.async=true;
  s.text=JSON.stringify({symbols:[{proName:'COMEX:GC1!',title:'GOLD'},{proName:'CME_MINI:NQ1!',title:'NQ'},...[...new Set(P.filter(p=>p.kind!=='closed'&&p.tv).map(p=>p.tv))].map(t=>({proName:t,title:t.split(':')[1]}))],colorTheme:'dark',isTransparent:true,displayMode:'compact',locale:'he_IL',showSymbolLogo:false});run.firstChild.appendChild(s);liveBadge(true)}
@@ -873,7 +882,8 @@ function go(k){if(!SC.includes(k))k='chat';if(k==='me'||k==='charts'){const cur=
 function seg(g,v){if(g==='tr'){tSeg=v;trades();return}document.querySelectorAll(`[data-seg="${g}"] button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));document.querySelectorAll(`[data-pane^="${g}:"]`).forEach(p=>p.hidden=p.dataset.pane!==g+':'+v);if(g==='bot'&&v==='sig')sigShow()}
 let sigEmb=null;
 async function sigShow(){const box=$('botSig'),lk=$('sigLock');if(!vip()){lk.innerHTML=lockHTML('בוט האיתותים');box.hidden=true;return}lk.innerHTML='';box.hidden=false;if(sigEmb)return;sigEmb='busy';try{const e=await window.claude?.use?.('embed');if(e&&e.render){sigEmb=await e.render(box,{server:'Artifacts',tool:'render_artifact',input:{slug:'https://claude.ai/artifact/9YbtyGqTkNRegbk15hfCVw'},editable:false,theme:'dark'})}else sigEmb='none'}catch(err){sigEmb='none'}}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-v],[data-news],[data-vid],[data-up],[data-q],[data-track],[data-course],[data-cl],[data-pos],[data-jf],[data-copy],[data-edit],[data-newtrade],[data-closetrade],[data-logout],[data-amt],[data-stats],[data-addj],[data-share],[data-mi],[data-back],[data-chart],[data-su]');if(!el)return;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-v],[data-news],[data-vid],[data-up],[data-q],[data-track],[data-course],[data-cl],[data-pos],[data-jf],[data-copy],[data-edit],[data-newtrade],[data-closetrade],[data-logout],[data-amt],[data-stats],[data-addj],[data-share],[data-mi],[data-back],[data-chart],[data-su],[data-pwchg]');if(!el)return;
+ if(el.dataset.pwchg){passSheet(false);return}
  if(el.dataset.su!==undefined){suLoad(SUS[+el.dataset.su]);return}
  if(el.dataset.chart){chOpen(rows().find(x=>x.id===el.dataset.chart));return}
  if(el.dataset.stats){statsSheet();return}
