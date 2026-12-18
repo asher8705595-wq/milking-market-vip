@@ -282,9 +282,11 @@ button{background:none;border:0;cursor:pointer}
 .pick button{border:1px solid #24366a;border-radius:99px;padding:8px 12px;min-height:40px;font-size:14px;background:#0b1530}
 .pick button[aria-pressed=true]{background:#1b2b58;border-color:var(--aq);color:var(--aq)}
 video{width:100%;max-height:62vh;border-radius:18px;background:#000;display:block}
-.bigc{display:block;width:100%;height:auto;aspect-ratio:360/260;border-radius:16px;background:#0a1430;margin:12px 0}
+.bigc{display:block;width:100%;height:auto;aspect-ratio:360/330;border-radius:16px;background:#0a1430;margin:12px 0}
 .tvf{width:100%;height:320px;border:0;border-radius:16px;margin:12px 0;display:block}
-.tvf.tall{height:440px;margin:8px 0}
+.tvf.tall{height:calc(100vh - 230px);min-height:520px;max-height:760px;margin:8px -16px;width:calc(100% + 32px);border-radius:0}
+.tvf{height:400px}
+.ptool{min-height:240px}
 .chBtn{min-height:40px;padding:0 14px;border-radius:999px;background:#13214a;border:1px solid var(--ln);color:var(--aq);font-weight:800;font-size:14px;display:inline-flex;gap:6px;align-items:center;flex:none}
 .chS{display:flex;gap:8px;margin-bottom:10px}
 .chS input{flex:1;min-height:46px;border-radius:12px;background:#0b1530;border:1px solid #24366a;padding:10px 12px;font-size:16px;color:var(--ink);direction:ltr;text-align:right;text-transform:uppercase}
@@ -364,7 +366,7 @@ function tapeRender(){if(window.__tvTape)return;const FU=k=>(D.futures||[]).find
 function liveBadge(on){$('liveSt').classList.toggle('live',on);$('liveTx').textContent=on?'חי':'עודכן '+D.asOf}
 
 function chat(){const all=ADB?[...D.chat.filter(m=>!m.sample),...artChat()]:[...D.chat,...mine];
- $('msgs').innerHTML=all.map(m=>{
+ $('msgs').innerHTML=all.map((m,i)=>{
   if(m.t==='day')return `<div class="day">${esc(m.text)}</div>`;
   if(m.t==='sys')return `<button class="sysm" data-pos="b-ahr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4fd1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg><span style="flex:1"><b style="color:var(--aq)">הבוט</b> ${esc(m.text)}</span><span class="mut n" style="font-size:11px">${esc(m.time)}</span></button>`;
   if(m.t==='an'){if(!vip())return `<div class="sysm" style="margin:0"><span style="flex:1"><b>${esc(m.title)}</b> · ניתוח לחברי VIP</span><button class="chip cb" data-up="1">פתיחה</button></div>`;
@@ -372,7 +374,7 @@ function chat(){const all=ADB?[...D.chat.filter(m=>!m.sample),...artChat()]:[...
   if(m.t==='trade'){const p=P.find(x=>x.id===String(m.pos));if(!p)return '';const v=plp(p);
    return `<div class="m"><span class="av" style="background:linear-gradient(140deg,#ffd27a,#c8963e);color:#1b1406">A</span><button class="tm" data-pos="${p.id}"><div style="display:flex;justify-content:space-between;align-items:center">${who('mine')}<time class="n mut" style="font-size:11px">${esc(m.time)}</time></div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><h4 style="font-size:17px;display:flex;align-items:center;gap:8px">${logo(p,30,'var(--go)')}${esc(m.title)}</h4><b class="n ${v>=0?'up':'dn'}" data-pl="${p.id}" style="font-weight:400">${sg(v)}</b></div>${candles(p,320,120,false)}<div style="font-size:14px">${esc(m.text)}</div></button></div>`}
   const me=m.t==='me',adm=m.who==='Asher5690';
-  return `<div class="m${me?' mine':''}">${me?'':`<span class="av" style="${adm?'background:linear-gradient(140deg,#4fd1e8,#2a7fd4);color:#06101f':avc(m.who)}">${esc(adm?'A':m.who.slice(0,1))}</span>`}<div class="bub">${me?'':`<div class="nm" style="color:${adm?'var(--aq)':'#c9b6ff'}">${esc(m.who)}${m.sample?' <span class="mut" style="font-weight:400">· לדוגמה</span>':''}</div>`}<div>${esc(m.text)}</div><time class="n">${esc(m.time)}</time></div></div>`}).join('')}
+  return `<div class="m${me?' mine':''}">${me?'':`<span class="av" style="${adm?'background:linear-gradient(140deg,#4fd1e8,#2a7fd4);color:#06101f':avc(m.who)}">${esc(adm?'A':m.who.slice(0,1))}</span>`}<div class="bub">${me?'':`<div class="nm" style="color:${adm?'var(--aq)':'#c9b6ff'}">${esc(m.who)}${m.sample?' <span class="mut" style="font-weight:400">· לדוגמה</span>':''}</div>`}${m.setup&&suCard(m,i)||`<div>${esc(m.text)}</div>`}<time class="n">${esc(m.time)}</time></div></div>`}).join('')}
 $('comp').addEventListener('submit',e=>{e.preventDefault();const v=$('msgIn').value.trim();if(!v)return;if(ADB){$('msgIn').value='';apiPost('msg',{text:v.slice(0,500)}).catch(()=>{toast('אין לך עדיין הרשאה לכתוב בצ\'אט. בקשו מ-Asher.');$('msgIn').value=v});return}if(sb){$('msgIn').value='';sb.from('messages').insert({user_id:user.id,kind:'msg',body:{text:v.slice(0,500)}}).then(({error})=>{if(error)toast('ההודעה לא נשלחה. נסו שוב.')});return}mine.push({t:'me',text:v.slice(0,500),time:new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})});sv('chat',mine.slice(-50));$('msgIn').value='';chat();const s=$('s-chat');s.scrollTop=s.scrollHeight});
 function nLogos(L,sz){return `<span class="nlg" style="--s:${sz}px">${L.map(x=>`<span>${logoImg(x)}</span>`).join('')}</span>`}
 function news(){const E=D.earnings||[];
@@ -445,7 +447,7 @@ function jRender(){if(typeof trades==='function'&&document.getElementById('trade
 
 function posSheet(id){const p=rows().find(x=>x.id===id);if(!p)return;if(p.src==='bot'&&!vip()){sheet(lockHTML('העסקה'));return}
  const v=plp(p),dc=day(p),R=p.stop!=null?Math.abs(p.entry-p.stop):null;
- const tvs=tvSym(p),chart=HOSTED&&tvs?`<div class="tfs" id="psTf" role="group" aria-label="טווח זמן">${TF.map(([k,t])=>`<button type="button" data-tf="${k}" aria-pressed="${k==='D'}">${t}</button>`).join('')}</div>${tvFrame(tvs,'D','')}`:candles(p,360,260,true);
+ const tvs=tvSym(p),chart=HOSTED&&tvs?`<div class="tfs" id="psTf" role="group" aria-label="טווח זמן">${TF.map(([k,t])=>`<button type="button" data-tf="${k}" aria-pressed="${k==='D'}">${t}</button>`).join('')}</div>${tvFrame(tvs,'D','')}`:candles(p,360,330,true);
  sheet(`<div style="display:flex;gap:12px;align-items:center">${logo(p,46,p.src==='bot'?'var(--aq)':'var(--go)')}<div style="flex:1"><h3 class="sy" style="font-size:24px">${esc(p.sym)}</h3>${p.name&&p.name!==p.sym?`<div class="mut" style="font-size:13px">${esc(p.name)}</div>`:''}<div style="display:flex;gap:6px;align-items:center">${who(p.src)}<span class="mut" style="font-size:13px">${p.side==='short'?'שורט':'לונג'} · מ-${esc(p.date)}</span></div></div><div style="text-align:left"><b class="n ${v>=0?'up':'dn'}" data-usd="${p.id}" style="font-size:24px;font-weight:400;display:block;direction:ltr">${$f(usd(p))}</b><span class="n ${v>=0?'up':'dn'}" data-pl="${p.id}" style="font-size:14px;display:block">${sg(v)}</span><span class="mut" style="font-size:11px;display:block">${p.qty?'לפי '+p.qty+' יח׳':'לפי $'+amt.toLocaleString('en-US')}</span>${dc==null||p.kind==='closed'?'':`<span class="n ${dc<0?'dn':'up'}" style="font-size:13px">היום ${sg(dc)}</span>`}</div></div>
  ${OH[p.sym]||(HOSTED&&tvs)?chart:''}
  <div class="g4"><div><span>כניסה</span><b class="n">${fx(p.entry)}</b></div><div><span>${p.kind==='closed'?'יציאה':'מחיר עכשיו'}</span><b class="n">${fx(cur(p))}</b></div><div><span>תוצאה ב-R</span><b class="n ${v>=0?'up':'dn'}">${R?(dir(p)*(cur(p)-p.entry)/R).toFixed(2)+'R':'—'}</b></div><div><span>סטופ</span><b class="n dn">${p.stop!=null&&p.stop!==''?fx(p.stop):'—'}</b></div><div><span>יעד</span><b class="${p.target?'n up':'up'}">${p.target?fx(p.target):'פתוח'}</b></div><div><span>מרחק לסטופ</span><b class="n">${p.stop&&p.kind!=='closed'?Math.abs((cur(p)-p.stop)/cur(p)*100).toFixed(1)+'%':'—'}</b></div></div>
@@ -476,10 +478,11 @@ const MULT={NQ:20,MNQ:2,ES:50,MES:5,GC:100,MGC:10,YM:5,MYM:.5,RTY:50,M2K:5,CL:10
 const pnum=v=>{if(v==null||v==='')return null;const n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null};
 
 /* ציור כלי הפוזיציה: נרות אחרונים משמאל, קופסת רווח (ירוק) וקופסת סיכון (אדום) מימין, כמו Long/Short Position */
-function posTool(t){const W=360,H=230,{entry:e,stop:s,target:g}=t,c=t.cur;const bars=(OH[symKey(t.sym)]||[]).slice(-22);
- const vals=[e,s,g,c].filter(v=>typeof v==='number'&&isFinite(v));bars.forEach(b=>vals.push(b[1],b[2]));let lo=Math.min(...vals),hi=Math.max(...vals);const pd=(hi-lo||e*.02)*.1;lo-=pd;hi+=pd;
- const Y=v=>8+(H-16)*(hi-v)/(hi-lo),x0=bars.length?150:24,x1=W-74;let g2='';
+function posTool(t){const W=360,H=300,{entry:e,stop:s,target:g}=t,c=t.cur;const sk=symKey(t.sym),spk=!OH[sk]&&D.spark?(sk==='NQ'||sk==='MNQ'?D.spark.nq:sk==='GC'||sk==='MGC'?D.spark.gold:null):null,bars=(OH[sk]||[]).slice(-22),line=spk?spk.slice(-40):null;
+ const vals=[e,s,g,c].filter(v=>typeof v==='number'&&isFinite(v));bars.forEach(b=>vals.push(b[1],b[2]));if(line)vals.push(...line);let lo=Math.min(...vals),hi=Math.max(...vals);const pd=(hi-lo||e*.02)*.1;lo-=pd;hi+=pd;
+ const Y=v=>8+(H-16)*(hi-v)/(hi-lo),x0=bars.length||line?150:24,x1=W-74;let g2='';
  if(bars.length){const n=bars.length,bw=Math.max(2,(x0-14)/n*.6);bars.forEach(([o,h,l,cl],i)=>{const x=6+(x0-14)*(i+.5)/n,k=cl>=o?'#46e3a7':'#ff7e7e';g2+=`<line x1="${x}" x2="${x}" y1="${Y(h)}" y2="${Y(l)}" stroke="${k}"/><rect x="${x-bw/2}" y="${Math.min(Y(o),Y(cl))}" width="${bw}" height="${Math.max(1,Math.abs(Y(o)-Y(cl)))}" fill="${k}" rx="1"/>`})}
+ if(line){const d=line.map((v,i)=>(i?'L':'M')+(6+(x0-14)*i/(line.length-1)).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');g2+=`<path d="${d}" fill="none" stroke="#4fd1e8" stroke-width="1.6" stroke-linejoin="round"/>`}
  const box=(a,b,fill,str)=>{const y=Math.min(Y(a),Y(b)),h=Math.max(2,Math.abs(Y(a)-Y(b)));return `<rect x="${x0}" y="${y}" width="${x1-x0}" height="${h}" fill="${fill}" stroke="${str}" stroke-width="1"/>`};
  const pct=v=>(dir(t)*(v-e)/e*100);const tag=(v,k,txt)=>`<rect x="${x1+2}" y="${Y(v)-9}" width="70" height="18" rx="5" fill="${k}"/><text x="${x1+37}" y="${Y(v)+4}" text-anchor="middle" fill="#06101f" font-size="12" font-family="Secular One">${fx(v)}</text>`+(txt?`<text x="${(x0+x1)/2}" y="${Y(v)<Y(e)?Y(v)+15:Y(v)-6}" text-anchor="middle" fill="${k}" font-size="12" font-family="Secular One" direction="rtl">${txt}</text>`:'');
  if(typeof g==='number')g2+=box(e,g,'rgba(70,227,167,.2)','rgba(70,227,167,.6)');
@@ -519,7 +522,7 @@ const FULL='https://milking-market-vip.netlify.app/';let chSym=(()=>{try{const q
 if(/^(CME|COMEX|CME_MINI|NYMEX):/.test(chSym))chSym=PROXY[symKey(chSym)]||'OANDA:NAS100USD';
 function chPrice(sym){const r=symRow(sym),k=r?r[1]:symKey(sym);const p=P.find(x=>symKey(x.sym)===k&&x.kind!=='closed');if(p)return cur(p);const f=(D.futures||[]).find(x=>(k==='NQ'&&x.id==='nq')||(k==='GC'&&x.id==='gold'));return f?pnum(f.price):null}
 function chOpen(p){if(!p)return;chSym=tvSym(p);chC={side:p.side||'long',entry:p.entry??'',stop:p.stop??'',target:p.target??'',risk:''};chPos=p;close();go('charts')}
-function chLocal(){const k=chKey();if(OH[k]){const p=P.find(x=>symKey(x.sym)===k)||{sym:k,entry:null};return candles({...p,sym:k,entry:pnum(chC.entry)??p.entry,stop:pnum(chC.stop),target:pnum(chC.target)},360,260,true)}
+function chLocal(){const k=chKey();if(OH[k]){const p=P.find(x=>symKey(x.sym)===k)||{sym:k,entry:null};return candles({...p,sym:k,entry:pnum(chC.entry)??p.entry,stop:pnum(chC.stop),target:pnum(chC.target)},360,330,true)}
  const sp=k==='NQ'?D.spark.nq:k==='GC'?D.spark.gold:null;if(sp)return `<div class="card" style="margin:10px 0">${spark(sp,'#4fd1e8',340,140)}<div class="mut" style="font-size:12px;margin-top:6px">${k} · ${sp.length} הנרות האחרונים · ${esc(D.asOf||'')}</div></div>`;
  return `<div class="card" style="text-align:center;margin:10px 0"><b style="display:block;font-size:17px">הגרף החי של ${esc(k)}</b><p class="mut" style="margin:6px 0 0;font-size:14px">בקישור הזה אפשר לראות רק מניות שיש עליהן נתונים שמורים. באפליקציה המלאה יש גרף חי לכל מניה, חוזה ומטבע.</p>${chLinks(k)}<p class="mut" style="margin:10px 0 0;font-size:13px">ניתוח העסקה למטה עובד גם כאן, לכל מניה.</p></div>`}
 function chLinks(k){return `<a class="btn b1" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${FULL}?sym=${encodeURIComponent(chSym)}#charts" target="_blank" rel="noopener">פתיחת ${esc(k)} באפליקציה המלאה ↗</a><a class="btn b2" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(chSym)}" target="_blank" rel="noopener">פתיחה ב-TradingView ↗</a>`}
@@ -533,14 +536,17 @@ function chScreen(){const syms=chList(chCat);
  <div class="chips2" id="chChips">${syms.length?syms.map(([s,l])=>`<button type="button" data-csym="${esc(s)}" aria-pressed="${s===chSym}"><span class="ml">${chBadge(l)}</span>${esc(l)}</button>`).join(''):`<span class="mut" style="font-size:13px;padding:8px 2px">${chCat==='fav'?'אין מועדפים. לוחצים ☆ ליד סימבול כדי להוסיף.':'אין כאן סימבולים כרגע.'}</span>`}</div>
  <div style="display:flex;align-items:center;gap:10px;margin:4px 0 8px">${row&&row[2]!=='stk'&&!FUT[symKey(k)]?chBadge(k).replace(/width="18" height="18"/,'width="40" height="40" style="flex:none"'):logo({sym:k},40,'var(--aq)')}<div style="flex:1"><b class="sy" style="font-size:20px;display:block;line-height:1.1">${esc(k)}</b><span class="mut" style="font-size:12px">${esc(row&&row[3]||'')}${row&&row[3]?' · ':''}<span style="direction:ltr;display:inline-block">${esc(chSym)}</span></span></div><button type="button" class="chBtn" id="chFav" aria-pressed="${favs.includes(k)}" aria-label="${favs.includes(k)?'הסרה מהמועדפים':'הוספה למועדפים'}" style="color:var(--go)">${favs.includes(k)?'★':'☆'}</button></div>
  ${row&&row[4]?`<p class="mut" style="font-size:12px;margin:-4px 0 8px">הגרף מציג את המדד המקביל (CFD). מחיר החוזה שונה מעט, והניתוח מחושב לפי שווי חוזה ${esc(k)}.</p>`:''}
- ${live?`<div class="tfs" id="chTf" role="group" aria-label="טווח זמן">${TF.map(([t,l])=>`<button type="button" data-ctf="${t}" aria-pressed="${t===chTf}">${l}</button>`).join('')}</div><div id="chFrame">${tvFrame(chSym,chTf,'tall')}</div><a class="mut" style="font-size:13px;display:block;text-align:center" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(chSym)}" target="_blank" rel="noopener">פתיחה במסך מלא ב-TradingView ↗</a>`:chLocal()+(OH[k]||k==='NQ'||k==='GC'?`<details class="mut" style="font-size:13px;margin-top:4px"><summary>לגרף חי ולכל המניות</summary>${chLinks(k)}</details>`:'')}
+ ${live?`<div class="tfs" id="chTf" role="group" aria-label="טווח זמן">${TF.map(([t,l])=>`<button type="button" data-ctf="${t}" aria-pressed="${t===chTf}">${l}</button>`).join('')}</div><div id="chFrame" style="position:relative">${tvFrame(chSym,chTf,'tall')}</div><button type="button" class="chBtn" id="chFull" style="width:100%;justify-content:center;margin-bottom:6px">⛶ הגרף במסך מלא</button><a class="mut" style="font-size:13px;display:block;text-align:center" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(chSym)}" target="_blank" rel="noopener">פתיחה במסך מלא ב-TradingView ↗</a>`:chLocal()+(OH[k]||k==='NQ'||k==='GC'?`<details class="mut" style="font-size:13px;margin-top:4px"><summary>לגרף חי ולכל המניות</summary>${chLinks(k)}</details>`:'')}
  <div class="card anx" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h4>ניתוח עסקה · ${esc(k)}</h4>${px0!=null?`<button type="button" class="chip cb" id="chUse" style="font-size:12px">כניסה במחיר ${fx(px0)}</button>`:''}</div>
   <p class="mut" style="font-size:13px;margin:2px 0 0">כמו כלי ה-Long/Short Position: ממלאים כניסה, סטופ ויעד.</p>
   <div class="pick" id="chSide" style="margin-top:10px">${['long','short'].map(s=>`<button type="button" data-cside="${s}" aria-pressed="${chC.side===s}">${s==='long'?'לונג':'שורט'}</button>`).join('')}</div>
   <div class="cIn">${[['entry','כניסה'],['stop','סטופ'],['target','יעד']].map(([f,l])=>`<div class="f"><label for="cc-${f}">${l}</label><input id="cc-${f}" data-cf="${f}" inputmode="decimal" value="${esc(String(chC[f]))}"></div>`).join('')}</div>
   <div class="f"><label for="cc-risk">סיכון לעסקה ($) · לא חובה</label><input id="cc-risk" data-cf="risk" inputmode="decimal" value="${esc(String(chC.risk))}" placeholder="${acct.size?'ברירת מחדל: '+acct.risk+'% מהחשבון':'למשל 100'}"></div>
   <div id="chAn" role="status" aria-live="polite"></div>
-  <button class="btn b1" id="chJ">שמירה ביומן האישי שלי</button></div>
+  <div class="f"><label for="cc-note">הערה לניתוח · לא חובה</label><input id="cc-note" data-cf="note" maxlength="200" value="${esc(String(chC.note||''))}" placeholder="למשל: סוויפ לנזילות ושבירת מבנה"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn b2" id="chSave">שמירת הניתוח</button><button class="btn b1" id="chPub">פרסום בצ'אט</button></div>
+  <button class="btn b2" id="chJ" style="margin-top:8px">הוספה ליומן העסקאות</button></div>
+ <div id="chSaved"></div>
  <p class="demo">${live?'גרף חי מ-TradingView · ':'גרף לפי הנתונים האחרונים באפליקציה · '}לא המלצת השקעה</p>`;
  chAn();
  $('chF').onsubmit=ev=>{ev.preventDefault();const q=$('chQ').value.trim().toUpperCase().replace(/\s+/g,'');if(!/^[A-Z0-9:!._-]{1,24}$/.test(q)){toast('סימבול לא תקין');return}const qq=ALIAS[q]||q,hit=SYMS.find(([s,l])=>l===qq||s===qq)||[...chList('pos')].find(([s,l])=>l===qq||s===qq);chSet(hit?hit[0]:(PROXY[qq]||qq))};
@@ -551,9 +557,36 @@ function chScreen(){const syms=chList(chCat);
  $('chSide').onclick=ev=>{const b=ev.target.closest('[data-cside]');if(!b)return;chC.side=b.dataset.cside;$('chSide').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));chAn()};
  $('chBody').querySelectorAll('[data-cf]').forEach(i=>i.oninput=()=>{chC[i.dataset.cf]=i.value;chAn()});
  const u=$('chUse');if(u)u.onclick=()=>{chC.entry=String(px0);$('cc-entry').value=chC.entry;chAn()};
- $('chJ').onclick=()=>{const en=pnum(chC.entry);if(!(en>0)){toast('ממלאים מחיר כניסה');return}jForm({sym:chKey().slice(0,10),side:chC.side,entry:en,stop:pnum(chC.stop)??'',target:pnum(chC.target)??'',exit:'',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'}),mood:'רגוע',note:'ניתוח ממסך הגרפים'})}}
+ const fb=$('chFull');if(fb)fb.onclick=()=>{const fr=$('chFrame').querySelector('iframe');try{(fr.requestFullscreen||fr.webkitRequestFullscreen).call(fr)}catch(e){window.open('https://www.tradingview.com/chart/?symbol='+encodeURIComponent(chSym),'_blank','noopener')}};
+ $('chJ').onclick=()=>{const en=pnum(chC.entry);if(!(en>0)){toast('ממלאים מחיר כניסה');return}jForm({sym:chKey().slice(0,10),side:chC.side,entry:en,stop:pnum(chC.stop)??'',target:pnum(chC.target)??'',exit:'',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'}),mood:'רגוע',note:'ניתוח ממסך הגרפים'})}
+ $('chSave').onclick=()=>{const u=chSetup();if(!u)return;setups=[{...u,id:Date.now().toString(36)},...setups.filter(x=>!(x.tv===u.tv&&x.e===u.e&&x.s===u.s&&x.g===u.g))].slice(0,30);svSetups();chSavedRender();toast('הניתוח נשמר')};
+ $('chPub').onclick=()=>chPublish();
+ chSavedRender();}
 function chSet(s){chSym=s;localStorage.setItem('vip.chSym',s);const p=P.find(x=>tvSym(x)===s&&x.kind!=='closed');chPos=p||null;chC=p?{side:p.side,entry:p.entry,stop:p.stop??'',target:p.target??'',risk:chC.risk}:{side:chC.side,entry:'',stop:'',target:'',risk:chC.risk};chScreen()}
 function chAn(){const e=pnum(chC.entry);const pc=chPos&&e===chPos.entry?cur(chPos):chPrice(chSym);$('chAn').innerHTML=anHTML({sym:chKey(),side:chC.side,entry:e,stop:pnum(chC.stop),target:pnum(chC.target),cur:pc!=null&&e>0?pc:null,riskUsd:pnum(chC.risk)})}
+
+/* ניתוחים שמורים (בדפדפן של כל משתמש) ופרסום בצ'אט */
+let setups=(()=>{try{return JSON.parse(localStorage.getItem('vip.setups')||'[]')}catch(e){return []}})();
+function svSetups(){try{localStorage.setItem('vip.setups',JSON.stringify(setups))}catch(e){}}
+function chSetup(){const e=pnum(chC.entry),st=pnum(chC.stop),g=pnum(chC.target);if(!(e>0)){toast('ממלאים מחיר כניסה');return null}
+ const d=chC.side==='short'?-1:1;if(st!=null&&d*(e-st)<=0){toast('הסטופ בצד הלא נכון של הכניסה');return null}if(g!=null&&d*(g-e)<=0){toast('היעד בצד הלא נכון של הכניסה');return null}
+ return {k:chKey(),tv:chSym,side:chC.side,e,s:st,g,note:String(chC.note||'').trim().slice(0,200),tf:chTf,ts:Date.now()}}
+const suRR=u=>u.s!=null&&u.g!=null&&u.s!==u.e?Math.abs(u.g-u.e)/Math.abs(u.e-u.s):null;
+const suTxt=u=>`📊 ניתוח ${u.k} · ${u.side==='short'?'שורט':'לונג'} · כניסה ${fx(u.e)}${u.s!=null?' · סטופ '+fx(u.s):''}${u.g!=null?' · יעד '+fx(u.g):''}${suRR(u)?' · יחס 1:'+suRR(u).toFixed(2):''}${u.note?' · '+u.note:''}`;
+function suClean(u){if(!u||typeof u!=='object')return null;const n=v=>v==null||v===''?null:(isFinite(+v)?+v:null),e=n(u.e);if(!(e>0))return null;const tv=String(u.tv||'');return {k:String(u.k||'').slice(0,12),tv:/^[A-Za-z0-9:!._-]{1,24}$/.test(tv)?tv:'',side:u.side==='short'?'short':'long',e,s:n(u.s),g:n(u.g),note:String(u.note||'').slice(0,200)}}
+function chSavedRender(){const el=$('chSaved');if(!el)return;if(!setups.length){el.innerHTML='';return}
+ el.innerHTML=`<h3 style="font-size:17px;margin:18px 0 8px">הניתוחים השמורים שלי · ${setups.length}</h3>`+setups.map(u=>{const r=suRR(u);return `<div class="card" style="display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:10px 12px"><button type="button" data-suload="${esc(u.id)}" style="flex:1;display:flex;gap:10px;align-items:center;text-align:start">${logo({sym:u.k},36,'var(--aq)')}<span style="flex:1"><b class="sy">${esc(u.k)}</b> <span class="chip ${u.side==='short'?'cr':'cg'}" style="font-size:11px;padding:2px 8px">${u.side==='short'?'שורט':'לונג'}</span><span class="mut n" style="display:block;font-size:12px">${fx(u.e)}${u.s!=null?' · סטופ '+fx(u.s):''}${u.g!=null?' · יעד '+fx(u.g):''}${r?' · 1:'+r.toFixed(2):''}</span>${u.note?`<span class="mut" style="display:block;font-size:12px">${esc(u.note)}</span>`:''}</span></button><button type="button" class="chip cb" data-supub="${esc(u.id)}" style="font-size:12px">לצ'אט</button><button type="button" data-sudel="${esc(u.id)}" aria-label="מחיקת הניתוח" style="color:var(--co);font-size:18px;width:32px;height:32px">×</button></div>`}).join('')+'<p class="demo">הניתוחים השמורים נשמרים בדפדפן הזה.</p>';
+ el.onclick=ev=>{const b=ev.target.closest('[data-suload],[data-supub],[data-sudel]');if(!b)return;const id=b.dataset.suload||b.dataset.supub||b.dataset.sudel,u=setups.find(x=>x.id===id);if(!u)return;
+  if(b.dataset.sudel){setups=setups.filter(x=>x.id!==id);svSetups();chSavedRender();return}
+  if(b.dataset.supub){chPublish(u);return}suLoad(u)}}
+function suLoad(u){u=suClean(u);if(!u)return;chSym=u.tv||PROXY[u.k]||u.k;chPos=null;chC={side:u.side,entry:u.e,stop:u.s??'',target:u.g??'',risk:chC.risk||'',note:u.note};close();if($('s-charts').classList.contains('on'))chScreen();else go('charts');$('s-charts').scrollTop=0}
+async function chPublish(u){u=u||chSetup();if(!u)return;const body={text:suTxt(u),setup:{k:u.k,tv:u.tv,side:u.side,e:u.e,s:u.s,g:u.g,note:u.note}};
+ try{if(ADB)await apiPost('msg',body);else if(sb){const {error}=await sb.from('messages').insert({user_id:user.id,kind:'msg',body});if(error)throw error}else{mine.push({t:'me',text:body.text,setup:body.setup,time:new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})});sv('chat',mine.slice(-50));chat()}}
+ catch(err){toast(ADB?'אין לך עדיין הרשאה לכתוב בצ\'אט. בקשו מ-Asher.':'הפרסום לא הצליח. נסו שוב.');return}
+ toast('הניתוח פורסם בצ\'אט');go('chat')}
+function suCard(m,i){const u=suClean(m.setup);if(!u)return null;SUS[i]=u;const r=suRR(u),c=(()=>{const row=SYMS.find(x=>x[1]===u.k);return chPrice(row?row[0]:u.tv)})();
+ return `<button type="button" class="tm" data-su="${i}" style="margin-top:6px;width:100%;text-align:start"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h4 style="font-size:16px;display:flex;align-items:center;gap:8px">${logo({sym:u.k},26,'var(--aq)')}${esc(u.k)} <span class="chip ${u.side==='short'?'cr':'cg'}" style="font-size:11px;padding:2px 8px">${u.side==='short'?'שורט':'לונג'}</span></h4>${r?`<b class="n ${r>=2?'up':'dn'}" style="font-weight:400">1:${r.toFixed(2)}</b>`:''}</div>${posTool({sym:u.k,side:u.side,entry:u.e,stop:u.s,target:u.g,cur:c})}<div class="kv3" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span>כניסה<b class="n">${fx(u.e)}</b></span><span>סטופ<b class="n dn">${u.s!=null?fx(u.s):'—'}</b></span><span>יעד<b class="n up">${u.g!=null?fx(u.g):'—'}</b></span></div>${u.note?`<div style="font-size:14px;margin-top:6px">${esc(u.note)}</div>`:''}<div class="mut" style="font-size:12px;margin-top:6px">לחיצה פותחת בגרפים · לא המלצת השקעה</div></button>`}
+const SUS=[];
 
 function jForm(e){const x=e||{sym:'',side:'long',entry:'',exit:'',stop:'',target:'',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'}),mood:'רגוע',note:''};
  sheet(`<h3 style="font-size:22px">${e&&e.id?'עריכת עסקה':'הוספת עסקה ליומן'}</h3>
@@ -607,7 +640,7 @@ const today=()=>{const d=new Date();return d.toLocaleDateString('he-IL',{timeZon
 const hhmm=t=>new Date(t).toLocaleTimeString('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});
 const numOrNull=v=>v==null||v===''?null:Number(v);
 function norm(t){return {...t,id:String(t.id),entry:Number(t.entry),stop:numOrNull(t.stop),target:numOrNull(t.target),last:t.last==null?Number(t.entry):Number(t.last),prev:numOrNull(t.prev),exit:numOrNull(t.exit)}}
-function fromRow(r){const b=r.body||{};const who=r.author||'חבר';if(r.kind==='msg')return {t:r.user_id===(user&&user.id)?'me':'msg',who,text:b.text,time:hhmm(r.created_at)};return {...b,t:r.kind,who,time:hhmm(r.created_at)}}
+function fromRow(r){const b=r.body||{};const who=r.author||'חבר';if(r.kind==='msg')return {t:r.user_id===(user&&user.id)?'me':'msg',who,text:b.text,setup:b.setup,time:hhmm(r.created_at)};return {...b,t:r.kind,who,time:hhmm(r.created_at)}}
 function loadLib(){return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function boot(){
  if(!HOSTED){renderAll();liveBadge(false);connectLive();if(ART)artBoot();return}
@@ -838,7 +871,8 @@ function go(k){if(!SC.includes(k))k='chat';if(k==='me'||k==='charts'){const cur=
 function seg(g,v){if(g==='tr'){tSeg=v;trades();return}document.querySelectorAll(`[data-seg="${g}"] button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));document.querySelectorAll(`[data-pane^="${g}:"]`).forEach(p=>p.hidden=p.dataset.pane!==g+':'+v);if(g==='bot'&&v==='sig')sigShow()}
 let sigEmb=null;
 async function sigShow(){const box=$('botSig'),lk=$('sigLock');if(!vip()){lk.innerHTML=lockHTML('בוט האיתותים');box.hidden=true;return}lk.innerHTML='';box.hidden=false;if(sigEmb)return;sigEmb='busy';try{const e=await window.claude?.use?.('embed');if(e&&e.render){sigEmb=await e.render(box,{server:'Artifacts',tool:'render_artifact',input:{slug:'https://claude.ai/artifact/9YbtyGqTkNRegbk15hfCVw'},editable:false,theme:'dark'})}else sigEmb='none'}catch(err){sigEmb='none'}}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-v],[data-news],[data-vid],[data-up],[data-q],[data-track],[data-course],[data-cl],[data-pos],[data-jf],[data-copy],[data-edit],[data-newtrade],[data-closetrade],[data-logout],[data-amt],[data-stats],[data-addj],[data-share],[data-mi],[data-back],[data-chart]');if(!el)return;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-v],[data-news],[data-vid],[data-up],[data-q],[data-track],[data-course],[data-cl],[data-pos],[data-jf],[data-copy],[data-edit],[data-newtrade],[data-closetrade],[data-logout],[data-amt],[data-stats],[data-addj],[data-share],[data-mi],[data-back],[data-chart],[data-su]');if(!el)return;
+ if(el.dataset.su!==undefined){suLoad(SUS[+el.dataset.su]);return}
  if(el.dataset.chart){chOpen(rows().find(x=>x.id===el.dataset.chart));return}
  if(el.dataset.stats){statsSheet();return}
  if(el.dataset.mi){meAction(el.dataset.mi);return}
