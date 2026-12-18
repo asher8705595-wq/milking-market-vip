@@ -216,8 +216,9 @@ button{background:none;border:0;cursor:pointer}
 </style>
    <section class="scr" id="s-bot" aria-label="בוט">
     <div class="hd"><h2>הבוט</h2><span style="flex:1"><span class="chip cg">חוזים קודם</span></span><button class="me meB" data-go="me" aria-label="האזור האישי שלי">א</button></div>
-    <div class="seg" data-seg="bot"><button aria-pressed="true" data-v="fut">בוט חוזים</button><button aria-pressed="false" data-v="ai">שאל את ה-AI</button></div>
+    <div class="seg" data-seg="bot"><button aria-pressed="true" data-v="fut">בוט חוזים</button><button aria-pressed="false" data-v="sig">בוט האיתותים</button><button aria-pressed="false" data-v="ai">שאל את ה-AI</button></div>
     <div data-pane="bot:fut" id="botFut"></div>
+    <div data-pane="bot:sig" hidden><div id="sigLock"></div><div id="botSig" title="בוט האיתותים"><div class="card" style="text-align:center"><h3 style="font-size:20px">בוט האיתותים</h3><p class="mut" style="margin:6px 0 14px">כל העסקאות של הבוט: חוזים, סווינג וטווח ארוך, עם התוצאות באחוזים.</p><a class="add" style="display:block;text-decoration:none;line-height:52px;margin:0" href="https://claude.ai/artifact/9YbtyGqTkNRegbk15hfCVw" target="_blank" rel="noopener">פתיחת בוט האיתותים</a></div></div></div>
     <div data-pane="bot:ai" hidden><div class="ai" id="aiBox"></div>
      <form class="comp" id="aiForm"><label for="aiIn" style="position:absolute;width:1px;height:1px;overflow:hidden">שאלה</label><input id="aiIn" autocomplete="off" placeholder="שאלו על ICT, וייקוף, סיכון…"><button class="send" aria-label="שליחת שאלה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06101f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4L9 15"/><path d="M20 4l-6 16-3-7-7-3z"/></svg></button></form>
     </div>
@@ -834,7 +835,9 @@ function meAction(k){if(k==='name')nameEdit();else if(k==='acct')acctSheet();els
  else if(k==='logout')sb.auth.signOut().then(()=>location.reload())}
 const SC=['chat','trades','academy','bot','journal','charts','me'];
 function go(k){if(!SC.includes(k))k='chat';if(k==='me'||k==='charts'){const cur=SC.find(s=>$('s-'+s).classList.contains('on'));if(cur&&cur!=='me'&&cur!=='charts')prevTab=cur;if(k==='me')meScreen();else chScreen()}SC.forEach(s=>$('s-'+s).classList.toggle('on',s===k));document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.go===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(location.hash.slice(1)!==k)history.replaceState(null,'','#'+k);if(k==='chat'){const s=$('s-chat');s.scrollTop=s.scrollHeight}}
-function seg(g,v){if(g==='tr'){tSeg=v;trades();return}document.querySelectorAll(`[data-seg="${g}"] button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));document.querySelectorAll(`[data-pane^="${g}:"]`).forEach(p=>p.hidden=p.dataset.pane!==g+':'+v)}
+function seg(g,v){if(g==='tr'){tSeg=v;trades();return}document.querySelectorAll(`[data-seg="${g}"] button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));document.querySelectorAll(`[data-pane^="${g}:"]`).forEach(p=>p.hidden=p.dataset.pane!==g+':'+v);if(g==='bot'&&v==='sig')sigShow()}
+let sigEmb=null;
+async function sigShow(){const box=$('botSig'),lk=$('sigLock');if(!vip()){lk.innerHTML=lockHTML('בוט האיתותים');box.hidden=true;return}lk.innerHTML='';box.hidden=false;if(sigEmb)return;sigEmb='busy';try{const e=await window.claude?.use?.('embed');if(e&&e.render){sigEmb=await e.render(box,{server:'Artifacts',tool:'render_artifact',input:{slug:'https://claude.ai/artifact/9YbtyGqTkNRegbk15hfCVw'},editable:false,theme:'dark'})}else sigEmb='none'}catch(err){sigEmb='none'}}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-v],[data-news],[data-vid],[data-up],[data-q],[data-track],[data-course],[data-cl],[data-pos],[data-jf],[data-copy],[data-edit],[data-newtrade],[data-closetrade],[data-logout],[data-amt],[data-stats],[data-addj],[data-share],[data-mi],[data-back],[data-chart]');if(!el)return;
  if(el.dataset.chart){chOpen(rows().find(x=>x.id===el.dataset.chart));return}
  if(el.dataset.stats){statsSheet();return}
@@ -862,7 +865,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data
  if(el.dataset.course){courseSheet(el.dataset.course);return}
  if(el.dataset.track){sheet(vip()?`<h3 style="font-size:22px">${esc(el.dataset.track)}</h3><p class="mut" style="margin:8px 0 0">השיעורים של המסלול הזה מוקלטים עכשיו ויעלו לכאן בקרוב.</p>`:lockHTML('המסלול '+el.dataset.track))}});
 $('jAdd').onclick=()=>jForm(null);
-function renderAll(){tapeRender();chat();news();week();trades();academy();bot();aiRender();jRender()}
+function renderAll(){tapeRender();chat();news();week();trades();academy();bot();aiRender();jRender();if(!document.querySelector('[data-pane="bot:sig"]').hidden)sigShow()}
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1)||'chat');boot();
 }
