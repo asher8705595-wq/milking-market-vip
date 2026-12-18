@@ -518,7 +518,7 @@ function anHTML(t){const e=t.entry,s=t.stop,g=t.target,c=t.cur;if(!(e>0))return 
  return posTool(t)+grid+prog+`<ul class="chk">${ck.map(([k,x])=>`<li><i style="color:${IC[k][1]}">${IC[k][0]}</i><span>${x}</span></li>`).join('')}</ul><p class="demo">הכמות והדולרים ${qBasis} · לא המלצת השקעה</p>`}
 
 /* מסך הגרפים */
-const FULL='https://milking-market-vip.netlify.app/';let chSym=(()=>{try{const q=new URLSearchParams(location.search).get('sym');if(q&&/^[A-Za-z0-9:!._-]{1,24}$/.test(q))return q.toUpperCase()}catch(e){}return null})()||localStorage.getItem('vip.chSym')||'OANDA:NAS100USD',chTf=localStorage.getItem('vip.chTf')||'60',chC={side:'long',entry:'',stop:'',target:'',risk:''},chPos=null;
+const FULL='https://milking-market-vip.netlify.app/';const REF_IN=(()=>{try{const q=new URLSearchParams(location.search).get('ref');if(q&&/^[A-Za-z0-9-]{4,40}$/.test(q)){localStorage.setItem('vip.ref',q);return q}return localStorage.getItem('vip.ref')}catch(e){return null}})();let refStats=null,refTop=null;let chSym=(()=>{try{const q=new URLSearchParams(location.search).get('sym');if(q&&/^[A-Za-z0-9:!._-]{1,24}$/.test(q))return q.toUpperCase()}catch(e){}return null})()||localStorage.getItem('vip.chSym')||'OANDA:NAS100USD',chTf=localStorage.getItem('vip.chTf')||'60',chC={side:'long',entry:'',stop:'',target:'',risk:''},chPos=null;
 if(/^(CME|COMEX|CME_MINI|NYMEX):/.test(chSym))chSym=PROXY[symKey(chSym)]||'OANDA:NAS100USD';
 function chPrice(sym){const r=symRow(sym),k=r?r[1]:symKey(sym);const p=P.find(x=>symKey(x.sym)===k&&x.kind!=='closed');if(p)return cur(p);const f=(D.futures||[]).find(x=>(k==='NQ'&&x.id==='nq')||(k==='GC'&&x.id==='gold'));return f?pnum(f.price):null}
 function chOpen(p){if(!p)return;chSym=tvSym(p);chC={side:p.side||'long',entry:p.entry??'',stop:p.stop??'',target:p.target??'',risk:''};chPos=p;close();go('charts')}
@@ -651,12 +651,12 @@ async function boot(){
   let recov=RECOV;sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY')recov=true;if(s&&!user){user=s.user;Promise.resolve(start()).then(()=>{if(recov){recov=false;passSheet(true)}})}else if(recov&&user){recov=false;passSheet(true)}});
   if(session){user=session.user;await start();if(recov){recov=false;passSheet(true)}}else loginSheet();
  }catch(err){toast('אין חיבור לשרת. בודקים את האינטרנט ומנסים שוב.')}}
-function loginSheet(){sheet(`<h3 style="font-size:24px">כניסה לחולבים את השוק</h3><p class="mut" style="margin:6px 0 0">מייל וסיסמה. בפעם הראשונה לוחצים "הרשמה".</p><div class="f"><label for="lgMail">המייל שלך</label><input id="lgMail" type="email" autocomplete="email" inputmode="email" placeholder="name@gmail.com"></div><div class="f"><label for="lgPass">סיסמה (לפחות 6 תווים)</label><input id="lgPass" type="password" autocomplete="current-password"></div><button class="btn b1" id="lgBtn">כניסה</button><button class="btn" id="lgReg" style="margin-top:8px">הרשמה</button><button type="button" id="lgForgot" style="display:block;margin:10px auto 0;color:var(--aq);font-weight:700;font-size:14px;min-height:40px;padding:0 12px">שכחתי סיסמה</button><p class="demo" id="lgNote" role="status"></p>`);
+function loginSheet(){sheet(`<h3 style="font-size:24px">כניסה לחולבים את השוק</h3><p class="mut" style="margin:6px 0 0">מייל וסיסמה. בפעם הראשונה לוחצים "הרשמה".</p>${REF_IN?'<div class="card invb" style="margin-top:12px"><b>🎁 הוזמנת על ידי חבר בקהילה</b><p class="mut" style="margin:4px 0 0;font-size:14px">לוחצים "הרשמה" כדי להצטרף לחולבים את השוק.</p></div>':''}<div class="f"><label for="lgMail">המייל שלך</label><input id="lgMail" type="email" autocomplete="email" inputmode="email" placeholder="name@gmail.com"></div><div class="f"><label for="lgPass">סיסמה (לפחות 6 תווים)</label><input id="lgPass" type="password" autocomplete="current-password"></div><button class="btn b1" id="lgBtn">כניסה</button><button class="btn" id="lgReg" style="margin-top:8px">הרשמה</button><button type="button" id="lgForgot" style="display:block;margin:10px auto 0;color:var(--aq);font-weight:700;font-size:14px;min-height:40px;padding:0 12px">שכחתי סיסמה</button><p class="demo" id="lgNote" role="status"></p>`);
  $('sx').hidden=true;
  const go=async(reg)=>{const m=$('lgMail').value.trim(),pw=$('lgPass').value;if(!/^\S+@\S+\.\S+$/.test(m)){$('lgNote').textContent='צריך כתובת מייל תקינה.';return}
   if(pw.length<6){$('lgNote').textContent='הסיסמה צריכה לפחות 6 תווים.';return}
   $('lgBtn').disabled=$('lgReg').disabled=true;$('lgNote').textContent='רגע...';
-  const r=reg?await sb.auth.signUp({email:m,password:pw,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email:m,password:pw});
+  const r=reg?await sb.auth.signUp({email:m,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:REF_IN?{ref:REF_IN}:{}}}):await sb.auth.signInWithPassword({email:m,password:pw});
   $('lgBtn').disabled=$('lgReg').disabled=false;const e=r.error;
   if(e){const t=String(e.message||'');$('lgNote').textContent=/invalid login/i.test(t)?'מייל או סיסמה לא נכונים. בפעם הראשונה לוחצים "הרשמה".':/already registered/i.test(t)?'המייל הזה כבר רשום. לוחצים "כניסה".':'לא הצליח: '+t;return}
   if(reg&&!r.data.session){$('lgNote').textContent='נרשמת. צריך לאשר את הקישור שנשלח למייל, ואז ללחוץ "כניסה".';return}
@@ -670,7 +670,7 @@ function passSheet(rec){sheet(`<h3 style="font-size:24px">${rec?'בחירת סי
   $('npSave').disabled=true;$('npNote').textContent='שומר...';const {error}=await sb.auth.updateUser({password:a});$('npSave').disabled=false;
   if(error){$('npNote').textContent=/different|same/i.test(String(error.message))?'זו הסיסמה הקודמת. בוחרים סיסמה אחרת.':'לא נשמר: '+error.message;return}
   if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname+'#chat');close();toast('הסיסמה עודכנה')}}
-async function start(){$('sx').hidden=false;close();
+async function start(){$('sx').hidden=false;close();try{localStorage.removeItem('vip.ref')}catch(e){}refLoad();
  const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).single();prof=p||{};tier=(prof.vip||prof.role==='admin')?'vip':'free';
  const [tr,ms,ct]=await Promise.all([sb.from('trades').select('*').order('created_at'),sb.from('messages').select('*').order('created_at',{ascending:false}).limit(150),sb.from('content').select('*')]);
  if(tr.data){P.length=0;tr.data.forEach(t=>P.push(norm(t)))}
@@ -794,6 +794,7 @@ async function artBoot(){
 /* ===== personal area ===== */
 let prevTab='chat',acct=JSON.parse(localStorage.getItem('vip.acct')||'null')||{size:null,risk:1},support={},supContact='';
 const IC={
+ gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="5" rx="1.5"/><path d="M5 13v7h14v-7M12 8v12M12 8c-1.5-3-5.5-4-5.5-1.5S10 8 12 8zM12 8c1.5-3 5.5-4 5.5-1.5S14 8 12 8z"/></svg>',
  bot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5M9 13h.01M15 13h.01M10 16h4"/></svg>',
  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>',
@@ -834,6 +835,7 @@ function meScreen(){const nm=myName(),ws=weekStats(),un=unreadSup(),risk=acct.si
   ${isAdmin()?row('contact','link','קישור ליצירת קשר',supContact?esc(supContact):'וואטסאפ או דיסקורד שלך, לא חובה'):''}
  </div>
  ${isAdmin()?`<div class="sec">ניהול</div><div class="lst">${row('members','users','החברים שלך',(regs?regs.members:'…')+' רשומים · '+online+' מחוברים')}</div>`:''}
+ <div class="sec">חבר מביא חבר</div><div class="lst">${row('invite','gift','הזמנת חברים · הקישור שלי',refSub())}${isAdmin()&&sb?row('reftop','users','מביאי החברים המובילים','מי הביא הכי הרבה חברים'):''}</div>
  <div class="sec">למידה וחשבון</div><div class="lst">
   ${row('learn','cap','השיעורים שלי',`${watched.size} מתוך ${D.lessons.length} שיעורים`)}
   ${isAdmin()||vip()?'':row('vip','star','הצטרפות ל-VIP','עסקאות הבוט, הניתוחים ובוט ה-AI')}
@@ -873,7 +875,29 @@ function inboxSheet(){const L=Object.entries(support).filter(([,d])=>d.msgs&&d.m
  $('inb').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const id=b.dataset.th,d=support[id];threadSheet(id,d.name||(members[id]&&members[id].name)||'חבר')}}
 function contactSheet(){sheet(`<h3 style="font-size:22px">קישור ליצירת קשר</h3><p class="mut" style="margin:4px 0 0;font-size:14px">למשל קישור וואטסאפ (https://wa.me/972...) או הזמנה לדיסקורד. החברים יראו כפתור שפותח אותו.</p><div class="f"><label for="ctIn">קישור</label><input id="ctIn" inputmode="url" value="${esc(supContact)}" placeholder="https://wa.me/9725..."></div><button class="btn b1" id="ctSave">שמירה</button>`);
  $('ctSave').onclick=async()=>{const v=$('ctIn').value.trim();if(v&&!/^https:\/\//.test(v)){toast('הקישור צריך להתחיל ב-https://');return}try{if(ADB)await ADB.doc('content/contact').set({url:v});else if(sb){const {error}=await sb.from('content').upsert({key:'contact',value:{url:v}});if(error)throw error}}catch(err){toast('השמירה נכשלה.');return}supContact=v;close();meScreen()}}
-function meAction(k){if(k==='sigbot'){go('bot');seg('bot','sig');return}if(k==='name')nameEdit();else if(k==='acct')acctSheet();else if(k==='calc')calcSheet();else if(k==='week')weekSheet();
+/* friend brings friend: personal invite link */
+function myRefCode(){return sb&&user?((prof&&prof.ref_code)||user.id):null}
+function inviteLink(){const c=myRefCode();return c?FULL+'?ref='+encodeURIComponent(c):FULL}
+function refSub(){if(!sb)return 'שיתוף הקישור לאפליקציה';if(!refStats)return 'שולחים לחברים ורואים כמה הצטרפו';return `הצטרפו דרכך: ${refStats.total}${refStats.vip?` · מתוכם VIP: ${refStats.vip}`:''}`}
+async function refLoad(){if(!sb)return;try{const {data,error}=await sb.rpc('my_referrals');if(!error&&data){refStats=data;if($('meBody'))meScreen()}}catch(e){}}
+const INV_TXT='מצטרפים איתי לחולבים את השוק: קהילת מסחר, ניתוחי זהב ו-NQ, שיעורים ויומן מסחר אישי. נרשמים דרך הקישור:';
+function inviteSheet(){const L=inviteLink(),per=!!myRefCode();
+ sheet(`<h3 style="font-size:22px">🎁 חבר מביא חבר</h3><p class="mut" style="margin:4px 0 0;font-size:14px">${per?'זה הקישור האישי שלך. כל מי שנרשם דרכו נספר על שמך.':'הקישור לאפליקציה. שולחים אותו לחברים שירצו להצטרף.'}</p>
+ <div class="f"><label for="invLink">${per?'הקישור האישי שלך':'הקישור לאפליקציה'}</label><input id="invLink" readonly dir="ltr" value="${esc(L)}" style="text-align:left"></div>
+ <button class="btn b1" id="invCopy">העתקת הקישור</button>
+ <a class="btn b2" id="invWa" href="https://wa.me/?text=${encodeURIComponent(INV_TXT+'\n'+L)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">שליחה בוואטסאפ</a>
+ ${navigator.share?'<button class="btn b2" id="invShare">שיתוף בדרך אחרת</button>':''}
+ ${per?`<div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px"><div><span>הצטרפו דרכך</span><b class="n up">${refStats?refStats.total:'—'}</b></div><div><span>מתוכם VIP</span><b class="n">${refStats?refStats.vip:'—'}</b></div></div>${refStats?'':`<p class="mut" style="font-size:13px;margin:8px 0 0">${isAdmin()?'המונה יתחיל לספור אחרי שמריצים פעם אחת את supabase/referrals.sql ב-Supabase. ההרשמות דרך הקישור כבר נשמרות.':'המונה יתעדכן בקרוב.'}</p>`}`:''}`);
+ $('invLink').onclick=e=>e.target.select();
+ $('invCopy').onclick=async()=>{try{await navigator.clipboard.writeText(L);toast('הקישור הועתק')}catch(e){const i=$('invLink');i.focus();i.select();toast('מסמנים ומעתיקים את הקישור')}};
+ const sh=$('invShare');if(sh)sh.onclick=()=>navigator.share({title:'חולבים את השוק · VIP',text:INV_TXT,url:L}).catch(()=>{})}
+async function refTopSheet(){if(!isAdmin()||!sb)return;sheet(`<h3 style="font-size:22px">מביאי החברים המובילים</h3><p class="mut" style="margin:4px 0 0;font-size:14px">רק אתה רואה את הרשימה.</p><div id="rtL" style="margin-top:10px"><p class="mut">טוען...</p></div>`);
+ let rows=null;try{const {data,error}=await sb.rpc('admin_referrals');if(!error)rows=data}catch(e){}
+ const el=$('rtL');if(!el)return;
+ el.innerHTML=rows==null?'<div class="card">כדי להפעיל את הספירה מריצים פעם אחת את הקובץ supabase/referrals.sql ב-Supabase (SQL Editor). ההרשמות דרך הקישורים כבר נשמרות ויספרו גם למפרע.</div>'
+ :rows.length?rows.map((r,i)=>`<div class="card" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:6px"><b class="n" style="width:22px">${i+1}</b><span class="me" style="width:34px;height:34px;font-size:14px">${esc((r.name||'?').slice(0,1))}</span><b style="flex:1">${esc(r.name||'חבר')}</b><span class="chip cb"><span class="n">${r.total}</span> חברים</span>${r.vip?`<span class="chip cg"><span class="n">${r.vip}</span> VIP</span>`:''}</div>`).join('')
+ :'<p class="mut">עוד אף אחד לא נרשם דרך קישור הזמנה.</p>'}
+function meAction(k){if(k==='invite'){inviteSheet();return}if(k==='reftop'){refTopSheet();return}if(k==='sigbot'){go('bot');seg('bot','sig');return}if(k==='name')nameEdit();else if(k==='acct')acctSheet();else if(k==='calc')calcSheet();else if(k==='week')weekSheet();
  else if(k==='sup')threadSheet(myId||'me','שליחת הודעה למנהל');else if(k==='inbox')inboxSheet();else if(k==='contact')contactSheet();
  else if(k==='ext'){if(/^https:\/\//.test(supContact))window.open(supContact,'_blank','noopener')}else if(k==='members')statsSheet();else if(k==='learn')go('academy');else if(k==='vip')up();
  else if(k==='logout')sb.auth.signOut().then(()=>location.reload())}
