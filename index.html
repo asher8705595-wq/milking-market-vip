@@ -32,6 +32,15 @@ button{background:none;border:0;cursor:pointer}
 @keyframes fd{0%{background:rgba(255,126,126,.35)}100%{background:transparent}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.kcw{margin:10px 0}.kcBox{position:relative;border-radius:16px;background:#0a1430;overflow:hidden;margin:6px 0;direction:ltr}.kcBox canvas{display:block;width:100%;height:340px;touch-action:none;cursor:grab}
+.kcMsg{direction:rtl;position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:#a9b8e0;font-size:14px;line-height:1.6}
+.kcZ{position:absolute;top:24px;left:6px;display:flex;flex-direction:column;gap:6px}.kcZ button{width:34px;height:34px;border-radius:10px;border:1px solid #2a3c70;background:rgba(13,21,48,.85);color:#dfe7ff;font-size:17px;line-height:1;cursor:pointer}
+.kcBar{display:flex;gap:5px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.kcBar button{flex:none;min-width:52px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;border:1px solid #22325f;background:#111c40;color:#cdd8ff;font:inherit;font-size:11px;cursor:pointer;padding:4px 6px}
+.kcBar button[aria-pressed=true]{background:rgba(79,209,232,.16);border-color:#4fd1e8;color:#4fd1e8}
+.kcRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.kcCol{display:flex;gap:7px}.kcCol button{width:30px;height:30px;border-radius:50%;border:2px solid #0b1430;box-shadow:0 0 0 1px #2a3c70;cursor:pointer}.kcCol button[aria-pressed=true]{box-shadow:0 0 0 2px #eef3ff}
+.kcTxt{flex:1;min-width:140px;min-height:40px;border-radius:12px;border:1px solid #2a3c70;background:#0d1530;color:#eef3ff;font:inherit;padding:6px 10px}
+.kcLay{margin-top:8px}.kcHint{font-size:12px;margin:6px 0 0;min-height:16px}
+.kcw.kfs{position:fixed;inset:0;z-index:9999;margin:0;background:#060c1f;padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:auto}.kcw.kfs .kcBox{flex:1;min-height:300px}body.kfsOn{overflow:hidden}
 </style>
 </head>
 <body>
@@ -353,7 +362,7 @@ const $f=v=>(v<0?'−':'+')+'$'+Math.abs(v).toLocaleString('en-US',{maximumFract
 const day=p=>p.prev?(cur(p)-p.prev)/p.prev*100:null;
 
 function spark(vals,stroke,W=300,H=60){const lo=Math.min(...vals),hi=Math.max(...vals),r=hi-lo||1;const d=vals.map((v,i)=>(i?'L':'M')+(W*i/(vals.length-1)).toFixed(1)+' '+(3+(H-6)*(hi-v)/r).toFixed(1)).join(' ');return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W} ${H} L0 ${H} Z" fill="${stroke}" opacity=".12"/><path d="${d}" fill="none" stroke="${stroke}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
-function candles(p,W,H,big){const b=OH[p.sym];if(!b)return '';const lv=[['כניסה',p.entry,'#4fd1e8'],['סטופ',p.stop,'#ff7e7e'],['יעד',p.target,'#46e3a7']].filter(x=>typeof x[1]==='number');
+function candles(p,W,H,big){const b=p.bars||OH[p.sym];if(!b)return big||p.id==null?'':`<span class="thumb kth" data-kth="${esc(String(p.id))}" data-w="${W}" aria-hidden="true"></span>`;const lv=[['כניסה',p.entry,'#4fd1e8'],['סטופ',p.stop,'#ff7e7e'],['יעד',p.target,'#46e3a7']].filter(x=>typeof x[1]==='number');
  const c=cur(p),vals=[...b.flatMap(x=>[x[1],x[2]]),...lv.map(x=>x[1])];let lo=Math.min(...vals),hi=Math.max(...vals);const pd=(hi-lo)*.06;lo-=pd;hi+=pd;
  const R=big?86:46,T=6,B=6,n=b.length,X=i=>(W-R)*(i+.5)/n,Y=v=>T+(H-T-B)*(hi-v)/(hi-lo),bw=Math.max(2,(W-R)/n*.62);
  let g='';lv.forEach(([t,v,k])=>{const y=Y(v),hit=Math.abs(y-Y(c))<(big?18:14),lab=(big?t+' ':'')+fx(v),fs=big?12:10;g+=`<line x1="0" x2="${W-R+2}" y1="${y}" y2="${y}" stroke="${k}" stroke-dasharray="5 4" opacity=".85"/>`+(hit?`<rect x="2" y="${y-fs+1}" width="${lab.length*fs*.58+8}" height="${fs+6}" rx="4" fill="#0d1530"/><text x="6" y="${y+4}" fill="${k}" font-size="${fs}" font-family="Secular One">${lab}</text>`:`<text x="${W-R+6}" y="${y+4}" fill="${k}" font-size="${fs}" font-family="Secular One">${lab}</text>`)});
@@ -447,15 +456,15 @@ function jRender(){if(typeof trades==='function'&&document.getElementById('trade
 
 function posSheet(id){const p=rows().find(x=>x.id===id);if(!p)return;if(p.src==='bot'&&!vip()){sheet(lockHTML('העסקה'));return}
  const v=plp(p),dc=day(p),R=p.stop!=null?Math.abs(p.entry-p.stop):null;
- const tvs=tvSym(p),chart=HOSTED&&tvs?`<div class="tfs" id="psTf" role="group" aria-label="טווח זמן">${TF.map(([k,t])=>`<button type="button" data-tf="${k}" aria-pressed="${k==='D'}">${t}</button>`).join('')}</div>${tvFrame(tvs,'D','')}`:candles(p,360,330,true);
+ const tvs=tvSym(p);
  sheet(`<div style="display:flex;gap:12px;align-items:center">${logo(p,46,p.src==='bot'?'var(--aq)':'var(--go)')}<div style="flex:1"><h3 class="sy" style="font-size:24px">${esc(p.sym)}</h3>${p.name&&p.name!==p.sym?`<div class="mut" style="font-size:13px">${esc(p.name)}</div>`:''}<div style="display:flex;gap:6px;align-items:center">${who(p.src)}<span class="mut" style="font-size:13px">${p.side==='short'?'שורט':'לונג'} · מ-${esc(p.date)}</span></div></div><div style="text-align:left"><b class="n ${v>=0?'up':'dn'}" data-usd="${p.id}" style="font-size:24px;font-weight:400;display:block;direction:ltr">${$f(usd(p))}</b><span class="n ${v>=0?'up':'dn'}" data-pl="${p.id}" style="font-size:14px;display:block">${sg(v)}</span><span class="mut" style="font-size:11px;display:block">${p.qty?'לפי '+p.qty+' יח׳':'לפי $'+amt.toLocaleString('en-US')}</span>${dc==null||p.kind==='closed'?'':`<span class="n ${dc<0?'dn':'up'}" style="font-size:13px">היום ${sg(dc)}</span>`}</div></div>
- ${OH[p.sym]||(HOSTED&&tvs)?chart:''}
+ <div class="kc" id="psK"></div>
  <div class="g4"><div><span>כניסה</span><b class="n">${fx(p.entry)}</b></div><div><span>${p.kind==='closed'?'יציאה':'מחיר עכשיו'}</span><b class="n">${fx(cur(p))}</b></div><div><span>תוצאה ב-R</span><b class="n ${v>=0?'up':'dn'}">${R?(dir(p)*(cur(p)-p.entry)/R).toFixed(2)+'R':'—'}</b></div><div><span>סטופ</span><b class="n dn">${p.stop!=null&&p.stop!==''?fx(p.stop):'—'}</b></div><div><span>יעד</span><b class="${p.target?'n up':'up'}">${p.target?fx(p.target):'פתוח'}</b></div><div><span>מרחק לסטופ</span><b class="n">${p.stop&&p.kind!=='closed'?Math.abs((cur(p)-p.stop)/cur(p)*100).toFixed(1)+'%':'—'}</b></div></div>
  ${p.note||p.how?`<p style="margin:12px 0 0;color:#d6defa">${esc(p.note||p.how)}</p>`:''}
  <div class="anx" style="margin-top:14px"><h4>ניתוח העסקה</h4>${anHTML({sym:p.sym,side:p.side,entry:p.entry,stop:numOrNull(p.stop),target:numOrNull(p.target),cur:cur(p),closed:p.kind==='closed',qty:p.qty})}</div>
  <button class="btn b2" data-chart="${p.id}">פתיחה במסך הגרפים</button>
  ${p.src==='me'?`<button class="btn b2" data-edit="${p.id}">עריכה</button>`:`<button class="btn b1" data-copy="${p.id}">הוספה ליומן האישי שלי</button>`}${isAdmin()&&p.src==='mine'&&p.kind!=='closed'?`<button class="btn b2" data-closetrade="${p.id}">סגירת העסקה או עדכון סטופ</button>`:''}
- <p class="demo">${OH[p.sym]?'גרף נרות יומי · ':''}לא המלצת השקעה</p>`);const tf=$('psTf');if(tf)tf.onclick=e=>{const b=e.target.closest('[data-tf]');if(!b)return;tf.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const fr=$('sb').querySelector('iframe.tvf');if(fr)fr.src=tvURL(tvs,b.dataset.tf,1)}}
+ <p class="demo">${OH[p.sym]?'גרף נרות יומי · ':''}לא המלצת השקעה</p>`);kcMount($('psK'),{sym:tvs||p.sym,tv:tvs,key:symKey(p.sym),tf:'D',lv:{entry:p.entry,stop:numOrNull(p.stop),target:numOrNull(p.target)},tradeId:p.src==='me'?null:p.id})}
 
 /* ===== גרפים וניתוח עסקה (סגנון TradingView) ===== */
 const TF=[['5','5ד׳'],['15','15ד׳'],['60','שעה'],['240','4ש׳'],['D','יום'],['W','שבוע']];
@@ -474,6 +483,132 @@ let chCat=localStorage.getItem('vip.chCat')||'fut',favs=(()=>{try{return JSON.pa
 const tvSym=p=>PROXY[symKey(p.sym)]||p.tv||(p.sym?String(p.sym).toUpperCase():'');
 function tvURL(sym,tf,tools){return 'https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(sym)+'&interval='+encodeURIComponent(tf)+'&theme=dark&style=1&locale=he_IL&timezone=Asia%2FJerusalem&withdateranges=1&saveimage=1&toolbarbg=0b1530&hidesidetoolbar='+(tools?0:1)}
 function tvFrame(sym,tf,cls){return `<iframe class="tvf ${cls||''}" title="גרף חי ${esc(sym)}" src="${tvURL(sym,tf,cls==='tall')}" loading="lazy" allowfullscreen></iframe>`}
+/* ===== גרף נרות חי עם כלי סימון (קו, מגמה, אזור, חצים, טקסט) ===== */
+const BARS_API=/(^|\.)milking-market-vip\.netlify\.app$/.test(location.hostname)?'/api/bars':'https://milking-market-vip.netlify.app/api/bars';
+const barsMem={};
+function getBars(sym,tf){const k=String(sym||'').toUpperCase()+'|'+tf,m=barsMem[k],ttl=tf==='D'||tf==='W'?6e5:6e4;
+ if(m&&m.p)return m.p;if(m&&Date.now()-m.at<(m.d?ttl:3e4))return Promise.resolve(m.d);
+ const p=(async()=>{let d=null;try{const ctl=typeof AbortController!=='undefined'?new AbortController():null;const to=setTimeout(()=>ctl&&ctl.abort(),9000);const r=await fetch(BARS_API+'?sym='+encodeURIComponent(sym)+'&tf='+encodeURIComponent(tf),ctl?{signal:ctl.signal}:{});clearTimeout(to);if(r.ok){const j=await r.json();if(j&&Array.isArray(j.bars)&&j.bars.length>1)d=j}}catch(e){}barsMem[k]={at:Date.now(),d};return d})();
+ barsMem[k]={p};return p}
+/* נרות שמורים באפליקציה (בלי שעות): מקבלים תאריכים של ימי מסחר אחורה מהיום */
+function localBars(k){const b=OH[k];if(!b)return null;const out=[];let t=Math.floor(Date.now()/864e5)*86400;for(let i=b.length-1;i>=0;i--){while([0,6].includes(new Date(t*1000).getUTCDay()))t-=86400;out.unshift([t,...b[i]]);t-=86400}return out}
+const KTOOLS=[['pan','הזזה','הזזה','<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>'],['h','קו אופקי','קו','<path d="M3 12h18"/><circle cx="12" cy="12" r="2" fill="currentColor"/>'],['t','קו מגמה','מגמה','<path d="M4 19L20 5"/><circle cx="4" cy="19" r="2" fill="currentColor"/><circle cx="20" cy="5" r="2" fill="currentColor"/>'],['r','אזור','אזור','<rect x="4" y="7" width="16" height="10" rx="1.5"/>'],['u','חץ קנייה','קנייה','<path d="M12 20V5M6 11l6-6 6 6"/>'],['d','חץ מכירה','מכירה','<path d="M12 4v15M6 13l6 6 6-6"/>'],['x','טקסט','טקסט','<path d="M5 6h14M12 6v13"/>'],['e','מחיקת סימון','מחק','<path d="M20 20H9l-5-5 9-9 7 7-6 6"/><path d="M8 11l6 6"/>']];
+const KCOL=['#ffd27a','#4fd1e8','#46e3a7','#ff7e7e','#eef3ff','#b48cff'];
+const KTF=[['5','5ד׳'],['15','15ד׳'],['60','שעה'],['240','4ש׳'],['D','יום'],['W','שבוע']];
+const mkLoad=k=>{try{return JSON.parse(localStorage.getItem('vip.mk.'+k)||'[]')}catch(e){return []}};
+const mkSave=(k,v)=>{try{localStorage.setItem('vip.mk.'+k,JSON.stringify(v))}catch(e){}};
+async function sharedLoad(id){const key='marks_'+id;try{if(ADB){const s=await ADB.doc('content/'+key).get();return s.exists?(s.data().d||[]):[]}if(sb){const {data}=await sb.from('content').select('value').eq('key',key).maybeSingle();return data&&data.value&&data.value.d||[]}}catch(e){}return (D[key]&&D[key].d)||[]}
+async function sharedSave(id,d){const key='marks_'+id,v={d,at:Date.now()};if(ADB)await ADB.doc('content/'+key).set(v);else if(sb){const {error}=await sb.from('content').upsert({key,value:v});if(error)throw error}D[key]=v}
+
+/* o: {sym (לנתונים), key (סימבול קצר), tf, lv:{entry,stop,target}, tradeId, tall, onTf} */
+function kcMount(host,o){if(!host)return null;
+ const S={tf:o.tf||'D',bars:null,src:'',end:0,n:60,tool:'pan',col:KCOL[0],mine:mkLoad(o.key),shared:[],layer:'mine',draft:null,hov:null,txt:'',undo:[],lv:o.lv||{},w:0,h:0,clr:0};
+ const adminShare=!!(o.tradeId&&isAdmin());
+ host.innerHTML=`<div class="kcw"><div class="tfs kcTf" role="group" aria-label="טווח זמן">${KTF.map(([k,l])=>`<button type="button" data-ktf="${k}" aria-pressed="${k===S.tf}">${l}</button>`).join('')}</div>
+ <div class="kcBox"><canvas aria-label="גרף נרות של ${esc(o.key)}. בוחרים כלי בסרגל ונוגעים בגרף כדי לסמן" role="img"></canvas><div class="kcMsg" aria-live="polite">טוען נרות…</div>
+ <div class="kcZ"><button type="button" data-kz="in" aria-label="הגדלה">+</button><button type="button" data-kz="out" aria-label="הקטנה">−</button><button type="button" data-kz="fit" aria-label="חזרה לנרות האחרונים">⤢</button><button type="button" data-kz="fs" aria-label="מסך מלא">⛶</button></div></div>
+ <div class="kcBar" role="toolbar" aria-label="כלי סימון">${KTOOLS.map(([k,l,sl,p])=>`<button type="button" data-kt="${k}" aria-pressed="${k==='pan'}" aria-label="${l}" title="${l}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg><span>${sl}</span></button>`).join('')}<button type="button" data-ka="undo" aria-label="ביטול הפעולה האחרונה" title="ביטול"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>ביטול</span></button><button type="button" data-ka="clr" aria-label="מחיקת כל הסימונים" title="מחיקת הכול"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>נקה</span></button></div>
+ <div class="kcRow"><div class="kcCol" role="group" aria-label="צבע">${KCOL.map((c,i)=>`<button type="button" data-kc="${c}" aria-pressed="${i===0}" aria-label="צבע ${i+1}" style="background:${c}"></button>`).join('')}</div><input class="kcTxt" maxlength="40" placeholder="הטקסט לסימון" aria-label="הטקסט לסימון" hidden></div>
+ ${adminShare?`<div class="pick kcLay" role="group" aria-label="איפה הסימונים נשמרים"><button type="button" data-kl="mine" aria-pressed="true">הסימונים שלי</button><button type="button" data-kl="shared" aria-pressed="false">סימונים לכל החברים</button></div>`:''}
+ <p class="kcHint mut" aria-live="polite"></p></div>`;
+ const W=host.querySelector('.kcw'),box=host.querySelector('.kcBox'),cv=host.querySelector('canvas'),ctx=cv.getContext('2d'),msg=host.querySelector('.kcMsg'),hint=host.querySelector('.kcHint'),txtIn=host.querySelector('.kcTxt');
+ const AX=64,BT=20,TP=22;
+ const layer=()=>S.layer==='shared'?S.shared:S.mine;
+ const setLayer=a=>{if(S.layer==='shared')S.shared=a;else S.mine=a};
+ const HINT={pan:'גוררים להזזה, צביטה או +/− לזום. נוגעים בנר כדי לראות מחיר.',h:'נוגעים בגרף במחיר שרוצים לסמן.',t:'גוררים מנקודה לנקודה (או שתי נגיעות).',r:'גוררים כדי לסמן אזור.',u:'נוגעים איפה לשים חץ קנייה.',d:'נוגעים איפה לשים חץ מכירה.',x:'כותבים טקסט ונוגעים בגרף.',e:'נוגעים בסימון כדי למחוק אותו.'};
+ const showHint=()=>{hint.textContent=(S.layer==='shared'?'עורכים את הסימונים שכל החברים רואים · ':'')+HINT[S.tool]+(S.shared.length&&S.layer!=='shared'?' · כולל סימוני המנהל':'')};
+ /* זמן ↔ מיקום */
+ const dtMed=()=>{const b=S.bars,d=[];for(let i=Math.max(1,b.length-40);i<b.length;i++)d.push(b[i][0]-b[i-1][0]);d.sort((a,c)=>a-c);return d[d.length>>1]||86400};
+ function t2i(t){const b=S.bars,n=b.length;if(t<=b[0][0])return (t-b[0][0])/dtMed();if(t>=b[n-1][0])return n-1+(t-b[n-1][0])/dtMed();let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(b[m][0]<=t)lo=m;else hi=m}return lo+(t-b[lo][0])/(b[hi][0]-b[lo][0])}
+ function i2t(i){const b=S.bars,n=b.length;if(i<=0)return Math.round(b[0][0]+i*dtMed());if(i>=n-1)return Math.round(b[n-1][0]+(i-n+1)*dtMed());const f=Math.floor(i);return Math.round(b[f][0]+(i-f)*(b[f+1][0]-b[f][0]))}
+ const pw=()=>S.w-AX,ph=()=>S.h-BT-TP;
+ const i2x=i=>pw()*(i-(S.end-S.n+1)+.5)/S.n,x2i=x=>x/pw()*S.n-.5+S.end-S.n+1;
+ let lo=0,hi=1;const p2y=v=>TP+ph()*(hi-v)/(hi-lo),y2p=y=>hi-(y-TP)/ph()*(hi-lo);
+ function range(){const b=S.bars,a=Math.max(0,Math.floor(S.end-S.n+1)),z=Math.min(b.length-1,Math.ceil(S.end));let l=Infinity,h=-Infinity;for(let i=a;i<=z;i++){l=Math.min(l,b[i][3]);h=Math.max(h,b[i][2])}if(!isFinite(l)){l=b[b.length-1][3];h=b[b.length-1][2]}const sp=h-l||h*.01;[S.lv.entry,S.lv.stop,S.lv.target].forEach(v=>{if(typeof v==='number'&&isFinite(v)&&v>l-sp*.8&&v<h+sp*.8){l=Math.min(l,v);h=Math.max(h,v)}});const pd=(h-l)*.08;lo=l-pd;hi=h+pd}
+ const fmt=v=>{const a=Math.abs(v);return v.toLocaleString('en-US',{minimumFractionDigits:a<10?3:2,maximumFractionDigits:a<10?4:2})};
+ const tlab=t=>{const d=new Date(t*1000),o={timeZone:'Asia/Jerusalem'};return S.tf==='D'||S.tf==='W'?d.toLocaleDateString('he-IL',{...o,day:'numeric',month:'numeric',year:S.tf==='W'?'2-digit':undefined}):d.toLocaleString('he-IL',{...o,day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})};
+ function tag(y,txt,bg,fg){ctx.fillStyle=bg;const x=pw()+2;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y-9,AX-4,18,4):ctx.rect(x,y-9,AX-4,18);ctx.fill();ctx.fillStyle=fg;ctx.font='11px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(txt,x+(AX-4)/2,y+4)}
+ function drawShape(m,ghost){const c=m.c||'#ffd27a';ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=2;if(ghost)ctx.globalAlpha=.7;const ax=i2x(t2i(m.a.t)),ay=p2y(m.a.p);
+  if(m.k==='h'){ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(0,ay);ctx.lineTo(pw(),ay);ctx.stroke();tag(ay,fmt(m.a.p),c,'#06101f')}
+  else if(m.k==='t'||m.k==='r'){const bx=i2x(t2i(m.b.t)),by=p2y(m.b.p);if(m.k==='t'){ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();[[ax,ay],[bx,by]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill()})}else{ctx.globalAlpha=ghost?.15:.18;ctx.fillRect(Math.min(ax,bx),Math.min(ay,by),Math.abs(bx-ax),Math.abs(by-ay));ctx.globalAlpha=ghost?.7:1;ctx.strokeRect(Math.min(ax,bx),Math.min(ay,by),Math.abs(bx-ax),Math.abs(by-ay))}}
+  else if(m.k==='u'||m.k==='d'){const up=m.k==='u',col=m.c||(up?'#46e3a7':'#ff7e7e');ctx.fillStyle=col;ctx.beginPath();const y0=up?ay+4:ay-4,s=up?1:-1;ctx.moveTo(ax,y0);ctx.lineTo(ax-9,y0+12*s);ctx.lineTo(ax-3.5,y0+12*s);ctx.lineTo(ax-3.5,y0+24*s);ctx.lineTo(ax+3.5,y0+24*s);ctx.lineTo(ax+3.5,y0+12*s);ctx.lineTo(ax+9,y0+12*s);ctx.closePath();ctx.fill()}
+  else if(m.k==='x'){ctx.font='bold 13px system-ui,sans-serif';ctx.direction='rtl';ctx.textAlign='center';const w=ctx.measureText(m.s).width+12;ctx.globalAlpha=.85;ctx.fillStyle='#0a1430';ctx.fillRect(ax-w/2,ay-11,w,20);ctx.globalAlpha=1;ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(ax-w/2,ay-11,w,20);ctx.fillStyle=c;ctx.fillText(m.s,ax,ay+4)}
+  ctx.restore()}
+ function draw(){if(!S.w)return;const dpr=window.devicePixelRatio||1;cv.width=S.w*dpr;cv.height=S.h*dpr;cv.style.height=S.h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,S.w,S.h);if(!S.bars)return;range();
+  const b=S.bars,P=pw(),step=(hi-lo)/5,mag=Math.pow(10,Math.floor(Math.log10(step))),nice=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=step)||step;
+  ctx.font='11px system-ui,sans-serif';ctx.textAlign='left';ctx.lineWidth=1;
+  for(let v=Math.ceil(lo/nice)*nice;v<hi;v+=nice){const y=p2y(v);ctx.strokeStyle='rgba(120,150,220,.12)';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(P,y);ctx.stroke();ctx.fillStyle='#8ea0cc';ctx.fillText(fmt(v),P+6,y+4)}
+  const a=Math.max(0,Math.floor(S.end-S.n)),z=Math.min(b.length-1,Math.ceil(S.end)+1),bw=Math.max(1,P/S.n*.64);
+  const every=Math.max(1,Math.ceil(S.n/4));ctx.fillStyle='#8ea0cc';ctx.textAlign='center';for(let i=a;i<=z;i++){if(i%every===0){const x=i2x(i);if(x>30&&x<P-30)ctx.fillText(tlab(b[i][0]),x,S.h-5)}}
+  ctx.save();ctx.beginPath();ctx.rect(0,0,P,S.h);ctx.clip();
+  for(let i=a;i<=z;i++){const [,o,h,l,c]=b[i],x=i2x(i),k=c>=o?'#46e3a7':'#ff7e7e';ctx.strokeStyle=k;ctx.fillStyle=k;ctx.beginPath();ctx.moveTo(Math.round(x)+.5,p2y(h));ctx.lineTo(Math.round(x)+.5,p2y(l));ctx.stroke();const y1=p2y(Math.max(o,c)),y2=p2y(Math.min(o,c));ctx.fillRect(x-bw/2,y1,bw,Math.max(1,y2-y1))}
+  /* כניסה, סטופ, יעד */
+  const LV=[['כניסה',S.lv.entry,'#4fd1e8'],['סטופ',S.lv.stop,'#ff7e7e'],['יעד',S.lv.target,'#46e3a7']].filter(x=>typeof x[1]==='number'&&isFinite(x[1]));
+  LV.forEach(([t,v,k])=>{const y=p2y(v);if(y<TP-2||y>TP+ph()+2)return;ctx.strokeStyle=k;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(P,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=k;ctx.font='bold 11px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(t,48,y-4)});
+  [...S.shared.map(m=>[m,S.layer!=='shared']),...S.mine.map(m=>[m,S.layer==='shared'])].forEach(([m,dim])=>{ctx.globalAlpha=dim?.55:1;drawShape(m);ctx.globalAlpha=1});
+  if(S.draft&&S.draft.b)drawShape(S.draft,1);else if(S.draft){ctx.fillStyle=S.col;ctx.beginPath();ctx.arc(i2x(t2i(S.draft.a.t)),p2y(S.draft.a.p),4,0,7);ctx.fill()}
+  if(S.hov){const {x,y}=S.hov;ctx.strokeStyle='rgba(238,243,255,.35)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,S.h-BT);ctx.moveTo(0,y);ctx.lineTo(P,y);ctx.stroke();ctx.setLineDash([])}
+  ctx.restore();
+  /* תגיות בציר */
+  LV.forEach(([t,v,k])=>{const y=p2y(v);if(y>=TP-2&&y<=TP+ph()+2)tag(y,fmt(v),k,'#06101f');else{ctx.fillStyle=k;ctx.font='11px system-ui,sans-serif';ctx.textAlign='right';ctx.fillText((y<TP?'↑ ':'↓ ')+t+' '+fmt(v),P-6,y<TP?TP+10:TP+ph()-4)}});
+  const last=b[b.length-1],yl=p2y(last[4]);if(yl>=TP&&yl<=TP+ph()){ctx.strokeStyle='rgba(238,243,255,.5)';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(0,yl);ctx.lineTo(P,yl);ctx.stroke();ctx.setLineDash([]);tag(yl,fmt(last[4]),'#eef3ff','#06101f')}
+  if(S.hov)tag(S.hov.y,fmt(y2p(S.hov.y)),'#24366a','#eef3ff');
+  /* מקרא */
+  const hi_=S.hov?Math.round(x2i(S.hov.x)):b.length-1,bb=b[Math.min(b.length-1,Math.max(0,hi_))];ctx.font='11px system-ui,sans-serif';ctx.textAlign='left';ctx.direction='ltr';ctx.fillStyle='#a9b8e0';
+  ctx.fillText(`${o.key} · ${(KTF.find(x=>x[0]===S.tf)||[,''])[1]}  ${tlab(bb[0])}  O ${fmt(bb[1])}  H ${fmt(bb[2])}  L ${fmt(bb[3])}  C ${fmt(bb[4])}`,6,14)}
+ function fit(){const n=S.bars.length;S.n=Math.min(n,S.tf==='W'?80:S.tf==='D'?70:90);S.end=n-1+Math.max(2,S.n*.08)}
+ function clampV(){const n=S.bars.length;S.n=Math.max(8,Math.min(Math.max(8,n+20),S.n));S.end=Math.max(S.n*.3,Math.min(n-1+S.n*.6,S.end))}
+ async function load(){msg.style.display='';msg.textContent='טוען נרות…';S.bars=null;draw();const d=await getBars(o.sym,S.tf);if(!host.isConnected)return;
+  if(d){S.bars=d.bars;S.src=d.src||''}else{const lb=S.tf==='D'?localBars(o.key):null;if(lb){S.bars=lb;S.src='נתונים שמורים באפליקציה'}}
+  if(!S.bars){msg.innerHTML=`אין כרגע נרות ל-${esc(o.key)} בטווח הזה.<br><a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(o.tv||o.key)}" target="_blank" rel="noopener" style="color:var(--aq)">פתיחה ב-TradingView ↗</a>`;return}
+  msg.style.display='none';fit();draw();hint.textContent='';showHint();if(S.src)hint.textContent+=' · מקור: '+S.src}
+ /* מגע ועכבר */
+ let fsPh=null;const pts=new Map();let drag=null,pinch=null,moved=false;
+ const pos=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+ const at=p=>({t:i2t(x2i(Math.min(p.x,pw()))),p:y2p(p.y)});
+ function hit(p){const L=layer();let best=-1,bd=16;L.forEach((m,i)=>{const ax=i2x(t2i(m.a.t)),ay=p2y(m.a.p);let d;if(m.k==='h')d=Math.abs(p.y-ay);else if(m.k==='t'||m.k==='r'){const bx=i2x(t2i(m.b.t)),by=p2y(m.b.p);if(m.k==='r'){const x1=Math.min(ax,bx),x2=Math.max(ax,bx),y1=Math.min(ay,by),y2=Math.max(ay,by);d=p.x>=x1&&p.x<=x2&&p.y>=y1&&p.y<=y2?0:Math.hypot(Math.max(x1-p.x,0,p.x-x2),Math.max(y1-p.y,0,p.y-y2))}else{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1,u=Math.max(0,Math.min(1,((p.x-ax)*dx+(p.y-ay)*dy)/l));d=Math.hypot(p.x-ax-u*dx,p.y-ay-u*dy)}}else d=Math.hypot(p.x-ax,p.y-ay-(m.k==='u'?14:m.k==='d'?-14:0));if(d<bd){bd=d;best=i}});return best}
+ function commit(m){S.undo.push([S.layer,layer().slice()]);setLayer([...layer(),m]);saved();S.draft=null;if(m.k!=='x'&&m.k!=='u'&&m.k!=='d')setTool('pan');draw()}
+ let shT=null;function saved(){if(S.layer==='shared'){hint.textContent='שומר לכל החברים…';clearTimeout(shT);shT=setTimeout(async()=>{try{await sharedSave(o.tradeId,S.shared);hint.textContent='הסימונים נשמרו. כל החברים רואים אותם בעסקה.'}catch(e){hint.textContent='השמירה לכולם נכשלה. נסו שוב.'}},700)}else mkSave(o.key,S.mine)}
+ cv.addEventListener('pointerdown',e=>{if(!S.bars)return;cv.setPointerCapture(e.pointerId);const p=pos(e);pts.set(e.pointerId,p);moved=false;
+  if(pts.size===2){const [p1,p2]=[...pts.values()];pinch={d:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,n:S.n,end:S.end};drag=null;if(S.draft&&!S.draft.wait)S.draft=null;return}
+  if(S.tool==='pan')drag={x:p.x,end:S.end};
+  else if(S.tool==='t'||S.tool==='r'){if(S.draft&&S.draft.wait)S.draft.b=at(p);else S.draft={k:S.tool,a:at(p),c:S.col}}
+  e.preventDefault()});
+ cv.addEventListener('pointermove',e=>{const p=pos(e);if(pts.has(e.pointerId))pts.set(e.pointerId,p);
+  if(pinch&&pts.size===2){const [p1,p2]=[...pts.values()],d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1;const c=S.end-(S.n-1)/2;S.n=pinch.n*pinch.d/d;S.end=c+(S.n-1)/2;clampV();draw();return}
+  if(drag){const dx=p.x-drag.x;if(Math.abs(dx)>4)moved=true;if(moved){S.end=drag.end-dx/pw()*S.n;clampV();S.hov=null;draw()}return}
+  if(S.draft&&(pts.size===1||S.draft.wait&&e.pointerType==='mouse')&&(S.tool==='t'||S.tool==='r')){S.draft.b=at(p);if(!S.draft.wait)moved=true;draw();return}
+  if(e.pointerType==='mouse'&&S.bars){S.hov=p.x<pw()?p:null;draw()}});
+ const up=e=>{const p=pos(e);const was=pts.has(e.pointerId);pts.delete(e.pointerId);if(!was||!S.bars)return;if(pinch){if(pts.size<2)pinch=null;return}
+  if(S.tool==='pan'){if(!moved){S.hov=S.hov&&Math.abs(S.hov.x-p.x)<3?null:p;draw()}drag=null;return}
+  if(S.tool==='h')commit({k:'h',a:at(p),c:S.col});
+  else if(S.tool==='u'||S.tool==='d')commit({k:S.tool,a:at(p),c:S.col===KCOL[0]?null:S.col});
+  else if(S.tool==='x'){const s=txtIn.value.trim();if(!s){txtIn.focus();hint.textContent='קודם כותבים את הטקסט בתיבה.';return}commit({k:'x',a:at(p),c:S.col,s})}
+  else if(S.tool==='e'){const i=hit(p);if(i>=0){S.undo.push([S.layer,layer().slice()]);setLayer(layer().filter((_,j)=>j!==i));saved();draw()}else hint.textContent='לא נמצא סימון במקום הזה.'}
+  else if(S.tool==='t'||S.tool==='r'){if(S.draft){const a=S.draft.a,b=S.draft.wait?at(p):S.draft.b;const far=b&&Math.hypot(i2x(t2i(a.t))-i2x(t2i(b.t)),p2y(a.p)-p2y(b.p))>8;if(far)commit({k:S.draft.k,a,b,c:S.draft.c});else if(!S.draft.wait){S.draft.wait=1;S.draft.b=null;hint.textContent='עכשיו נוגעים בנקודה השנייה.';draw()}}}};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=null;drag=null});
+ cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&S.hov){S.hov=null;draw()}});
+ cv.addEventListener('wheel',e=>{if(!S.bars)return;e.preventDefault();const p=pos(e),i=x2i(p.x),f=e.deltaY>0?1.12:1/1.12;S.n*=f;S.end=i+(S.end-i)*f;clampV();draw()},{passive:false});
+ function setTool(t){S.tool=t;S.draft=null;S.hov=null;host.querySelectorAll('[data-kt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kt===t));txtIn.hidden=t!=='x';cv.style.cursor=t==='pan'?'grab':'crosshair';if(t==='x')setTimeout(()=>txtIn.focus(),30);showHint();draw()}
+ W.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!W.contains(b))return;
+  if(b.dataset.kt){setTool(b.dataset.kt)}
+  else if(b.dataset.kc){S.col=b.dataset.kc;host.querySelectorAll('[data-kc]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  else if(b.dataset.ktf){S.tf=b.dataset.ktf;host.querySelectorAll('[data-ktf]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(o.onTf)o.onTf(S.tf);load()}
+  else if(b.dataset.kl){S.layer=b.dataset.kl;S.undo=[];host.querySelectorAll('[data-kl]').forEach(x=>x.setAttribute('aria-pressed',x===b));showHint();draw()}
+  else if(b.dataset.kz&&S.bars){const z=b.dataset.kz;if(z==='fit')fit();else if(z==='fs'){const on=!W.classList.contains('kfs');if(on){fsPh=document.createComment('kc');W.before(fsPh);document.body.appendChild(W)}else if(fsPh){fsPh.replaceWith(W);fsPh=null}W.classList.toggle('kfs',on);document.body.classList.toggle('kfsOn',on);b.textContent=on?'✕':'⛶';b.setAttribute('aria-label',on?'יציאה ממסך מלא':'מסך מלא');setTimeout(size,30);return}else{const c=S.end-(S.n-1)/2;S.n*=z==='in'?.75:1.33;S.end=c+(S.n-1)/2}clampV();draw()}
+  else if(b.dataset.ka==='undo'){const u=S.undo.pop();if(!u){hint.textContent='אין מה לבטל.';return}const cur=S.layer;S.layer=u[0];setLayer(u[1]);saved();S.layer=cur;draw()}
+  else if(b.dataset.ka==='clr'){if(!layer().length){hint.textContent='אין סימונים למחוק.';return}if(Date.now()-S.clr>4000){S.clr=Date.now();hint.textContent='לוחצים שוב על "נקה" כדי למחוק את כל '+(S.layer==='shared'?'הסימונים של כולם':'הסימונים שלך')+' בגרף הזה.';return}S.clr=0;S.undo.push([S.layer,layer().slice()]);setLayer([]);saved();draw();showHint()}});
+ function size(){if(!host.isConnected&&!W.classList.contains('kfs')){ro&&ro.disconnect();return}const w=box.clientWidth;if(!w)return;const full=W.classList.contains('kfs');S.w=w;S.h=full?Math.max(300,box.clientHeight):o.tall?Math.max(360,Math.min(520,Math.round(window.innerHeight*.55))):340;draw()}
+ const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(size):null;if(ro)ro.observe(box);setTimeout(size,0);
+ if(o.tradeId)sharedLoad(o.tradeId).then(d=>{S.shared=Array.isArray(d)?d:[];showHint();draw()});
+ setTool('pan');load();
+ return {setLevels(lv){S.lv=lv||{};draw()},get tf(){return S.tf}}}
+
+/* גרף קטן בכרטיס עסקה: נטען מנרות אמיתיים כשאין נרות שמורים */
+const kthQ=new Set();let kthT=null;
+function kthScan(){clearTimeout(kthT);kthT=setTimeout(()=>{document.querySelectorAll('[data-kth]:not([data-kd])').forEach(el=>{el.dataset.kd=1;const id=el.dataset.kth,p=rows().find(x=>String(x.id)===id);if(!p)return;getBars(tvSym(p),'D').then(d=>{if(!d||!el.isConnected)return;const bars=d.bars.slice(-30).map(b=>b.slice(1));const w=+el.dataset.w||340;const h=candles({...p,bars},w,120,false);if(h)el.outerHTML=h})})},60)}
+if(typeof MutationObserver!=='undefined')new MutationObserver(kthScan).observe(document.documentElement,{childList:true,subtree:true});
+
 const MULT={NQ:20,MNQ:2,ES:50,MES:5,GC:100,MGC:10,YM:5,MYM:.5,RTY:50,M2K:5,CL:1000,MCL:100};
 const pnum=v=>{if(v==null||v==='')return null;const n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null};
 
@@ -536,7 +671,7 @@ function chScreen(){const syms=chList(chCat);
  <div class="chips2" id="chChips">${syms.length?syms.map(([s,l])=>`<button type="button" data-csym="${esc(s)}" aria-pressed="${s===chSym}"><span class="ml">${chBadge(l)}</span>${esc(l)}</button>`).join(''):`<span class="mut" style="font-size:13px;padding:8px 2px">${chCat==='fav'?'אין מועדפים. לוחצים ☆ ליד סימבול כדי להוסיף.':'אין כאן סימבולים כרגע.'}</span>`}</div>
  <div style="display:flex;align-items:center;gap:10px;margin:4px 0 8px">${row&&row[2]!=='stk'&&!FUT[symKey(k)]?chBadge(k).replace(/width="18" height="18"/,'width="40" height="40" style="flex:none"'):logo({sym:k},40,'var(--aq)')}<div style="flex:1"><b class="sy" style="font-size:20px;display:block;line-height:1.1">${esc(k)}</b><span class="mut" style="font-size:12px">${esc(row&&row[3]||'')}${row&&row[3]?' · ':''}<span style="direction:ltr;display:inline-block">${esc(chSym)}</span></span></div><button type="button" class="chBtn" id="chFav" aria-pressed="${favs.includes(k)}" aria-label="${favs.includes(k)?'הסרה מהמועדפים':'הוספה למועדפים'}" style="color:var(--go)">${favs.includes(k)?'★':'☆'}</button></div>
  ${row&&row[4]?`<p class="mut" style="font-size:12px;margin:-4px 0 8px">הגרף מציג את המדד המקביל (CFD). מחיר החוזה שונה מעט, והניתוח מחושב לפי שווי חוזה ${esc(k)}.</p>`:''}
- ${live?`<div class="tfs" id="chTf" role="group" aria-label="טווח זמן">${TF.map(([t,l])=>`<button type="button" data-ctf="${t}" aria-pressed="${t===chTf}">${l}</button>`).join('')}</div><div id="chFrame" style="position:relative">${tvFrame(chSym,chTf,'tall')}</div><button type="button" class="chBtn" id="chFull" style="width:100%;justify-content:center;margin-bottom:6px">⛶ הגרף במסך מלא</button><a class="mut" style="font-size:13px;display:block;text-align:center" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(chSym)}" target="_blank" rel="noopener">פתיחה במסך מלא ב-TradingView ↗</a>`:chLocal()+(OH[k]||k==='NQ'||k==='GC'?`<details class="mut" style="font-size:13px;margin-top:4px"><summary>לגרף חי ולכל המניות</summary>${chLinks(k)}</details>`:'')}
+ <div class="kc" id="chK"></div><a class="mut" style="font-size:13px;display:block;text-align:center;margin-top:4px" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(chSym)}" target="_blank" rel="noopener">פתיחה ב-TradingView ↗</a>
  <div class="card anx" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h4>ניתוח עסקה · ${esc(k)}</h4>${px0!=null?`<button type="button" class="chip cb" id="chUse" style="font-size:12px">כניסה במחיר ${fx(px0)}</button>`:''}</div>
   <p class="mut" style="font-size:13px;margin:2px 0 0">כמו כלי ה-Long/Short Position: ממלאים כניסה, סטופ ויעד.</p>
   <div class="pick" id="chSide" style="margin-top:10px">${['long','short'].map(s=>`<button type="button" data-cside="${s}" aria-pressed="${chC.side===s}">${s==='long'?'לונג':'שורט'}</button>`).join('')}</div>
@@ -548,6 +683,7 @@ function chScreen(){const syms=chList(chCat);
   <button class="btn b2" id="chJ" style="margin-top:8px">הוספה ליומן העסקאות</button></div>
  <div id="chSaved"></div>
  <p class="demo">${live?'גרף חי מ-TradingView · ':'גרף לפי הנתונים האחרונים באפליקציה · '}לא המלצת השקעה</p>`;
+ chK=kcMount($('chK'),{sym:chSym,tv:chSym,key:k,tf:chTf,tall:1,lv:{entry:pnum(chC.entry),stop:pnum(chC.stop),target:pnum(chC.target)},tradeId:chPos&&chPos.src!=='me'?chPos.id:null,onTf:t=>{chTf=t;localStorage.setItem('vip.chTf',t)}});
  chAn();
  $('chF').onsubmit=ev=>{ev.preventDefault();const q=$('chQ').value.trim().toUpperCase().replace(/\s+/g,'');if(!/^[A-Z0-9:!._-]{1,24}$/.test(q)){toast('סימבול לא תקין');return}const qq=ALIAS[q]||q,hit=SYMS.find(([s,l])=>l===qq||s===qq)||[...chList('pos')].find(([s,l])=>l===qq||s===qq);chSet(hit?hit[0]:(PROXY[qq]||qq))};
  $('chCats').onclick=ev=>{const b=ev.target.closest('[data-ccat]');if(!b)return;chCat=b.dataset.ccat;localStorage.setItem('vip.chCat',chCat);chScreen()};
@@ -563,7 +699,8 @@ function chScreen(){const syms=chList(chCat);
  $('chPub').onclick=()=>chPublish();
  chSavedRender();}
 function chSet(s){chSym=s;localStorage.setItem('vip.chSym',s);const p=P.find(x=>tvSym(x)===s&&x.kind!=='closed');chPos=p||null;chC=p?{side:p.side,entry:p.entry,stop:p.stop??'',target:p.target??'',risk:chC.risk}:{side:chC.side,entry:'',stop:'',target:'',risk:chC.risk};chScreen()}
-function chAn(){const e=pnum(chC.entry);const pc=chPos&&e===chPos.entry?cur(chPos):chPrice(chSym);$('chAn').innerHTML=anHTML({sym:chKey(),side:chC.side,entry:e,stop:pnum(chC.stop),target:pnum(chC.target),cur:pc!=null&&e>0?pc:null,riskUsd:pnum(chC.risk)})}
+let chK=null;
+function chAn(){const e=pnum(chC.entry);if(chK)chK.setLevels({entry:e,stop:pnum(chC.stop),target:pnum(chC.target)});const pc=chPos&&e===chPos.entry?cur(chPos):chPrice(chSym);$('chAn').innerHTML=anHTML({sym:chKey(),side:chC.side,entry:e,stop:pnum(chC.stop),target:pnum(chC.target),cur:pc!=null&&e>0?pc:null,riskUsd:pnum(chC.risk)})}
 
 /* ניתוחים שמורים (בדפדפן של כל משתמש) ופרסום בצ'אט */
 let setups=(()=>{try{return JSON.parse(localStorage.getItem('vip.setups')||'[]')}catch(e){return []}})();
@@ -606,7 +743,7 @@ function jForm(e){const x=e||{sym:'',side:'long',entry:'',exit:'',stop:'',target
   saveManual(rec,!!(e&&e.id))};
  if(e&&e.id)$('jDel').onclick=()=>{delManual(e.id)}}
 
-function sheet(h){$('sb').innerHTML=h;$('sheet').classList.add('on');setTimeout(()=>$('sx').focus(),50)}
+function sheet(h){$('sb').innerHTML=h;$('sheet').classList.add('on');const sc=$('sheet').querySelector('.in');if(sc)sc.scrollTop=0;setTimeout(()=>{$('sx').focus({preventScroll:true});if(sc)sc.scrollTop=0},50)}
 function close(){$('sheet').classList.remove('on');const v=$('sb').querySelector('video');if(v)v.pause()}
 $('sx').onclick=close;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
