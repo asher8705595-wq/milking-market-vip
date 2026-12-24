@@ -374,7 +374,8 @@ function tapeRender(){if(window.__tvTape)return;const FU=k=>(D.futures||[]).find
  const h=items.map(([s,v,c])=>`<span>${s==='FED'?'':mini(s)}${esc(s)} <b>${esc(v)}</b>${c==null?'':` <span class="${c<0?'dn':'up'}">${sg(c)}</span>`}</span>`).join('');$('tape').innerHTML=h+h}
 function liveBadge(on){$('liveSt').classList.toggle('live',on);$('liveTx').textContent=on?'חי':'עודכן '+D.asOf}
 
-function chat(){const all=ADB?[...D.chat.filter(m=>!m.sample),...artChat()]:[...D.chat,...mine];
+const CHAT_AT=1798128480000;/* 24.12 18:08: הודעות ישנות יותר מוצגות לפני עדכון הבוט */
+function chat(){const all=ADB?(A=>[...A.filter(m=>m.ts<CHAT_AT),...D.chat.filter(m=>!m.sample),...A.filter(m=>!(m.ts<CHAT_AT))])(artChat()):[...D.chat,...mine];
  $('msgs').innerHTML=all.map((m,i)=>{
   if(m.t==='day')return `<div class="day">${esc(m.text)}</div>`;
   if(m.t==='sys')return `<button class="sysm" data-pos="${esc(m.pos||'')}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4fd1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg><span style="flex:1"><b style="color:var(--aq)">הבוט</b> ${esc(m.text)}</span><span class="mut n" style="font-size:11px">${esc(m.time)}</span></button>`;
