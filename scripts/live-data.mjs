@@ -20,6 +20,9 @@ async function bars(sym, iv, range, vol) {
   const j = await get(`/v8/finance/chart/${encodeURIComponent(MAP[sym] || sym.replace('.', '-'))}?interval=${iv}&range=${range}&includePrePost=false`), res = j?.chart?.result?.[0];
   if (!res?.timestamp) return null; const q = res.indicators.quote[0], out = [];
   res.timestamp.forEach((t, i) => { const b = [q.open[i], q.high[i], q.low[i], q.close[i]]; if (b.every(Number.isFinite)) out.push([t, ...b.map(rnd), ...(vol ? [q.volume[i] || 0] : [])]); });
+  // הנר האחרון של Yahoo מגיע לפעמים בשעה לא עגולה: מחברים אותו לנר הנוכחי
+  const sec = { '5m': 300, '15m': 900, '60m': 3600 }[iv], z = out.at(-1), y = out.at(-2);
+  if (sec && y && (z[0] - y[0]) % sec) { const k = Math.floor((z[0] - y[0]) / sec); if (k) z[0] = y[0] + k * sec; else { y[2] = Math.max(y[2], z[2]); y[3] = Math.min(y[3], z[3]); y[4] = z[4]; out.pop(); } }
   return out.length > 1 ? { b: out, last: res.meta?.regularMarketPrice, name: res.meta?.shortName } : null;
 }
 async function pool(list, n, fn) { const q = [...list]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); })); }
@@ -42,6 +45,9 @@ if (!bot) {
   const h = { 'b-adbe': [201.5, 222.5], 'b-ahr': [62.6, 59] }; bot.trades.forEach(t => { if (h[t.id]) [t.half, t.stop0] = h[t.id]; });
   bot.trades.push({ id: 'nq-0212', sym: 'NQ', name: 'נאסד״ק 100', side: 'short', hz: 'day', kind: 'closed', entry: 27380, stop: 27470, target: 27230, exit: 27470, how: 'סטופ', date: '2.12', openedAt: Date.UTC(2026, 11, 2, 16) / 1000, closedAt: Date.UTC(2026, 11, 2, 17, 30) / 1000 });
 }
+// סטופ מקורי של העסקאות הישנות, כדי לחשב תוצאה ב-R
+const S0 = { 'b-sn': 232.6, 'b-dltr': 140.9, 'b-box': 46.6, 'b-elvn': 49.4, 'b-mwh': 27.6, 'b-mdb': 299, 'b-tenb': 50.7 };
+bot.trades.forEach(t => { if (!t.stop0 && S0[t.id]) t.stop0 = S0[t.id]; });
 const active = () => bot.trades.filter(t => t.kind === 'open' || t.kind === 'pending');
 
 // ---- מחירים ונרות
@@ -73,19 +79,19 @@ bot.state = {};
 for (const s of ['NQ', 'GC']) {
   const m = raw[s]?.m15, d = raw[s]?.b; if (!m || !d) { continue; }
   const closed = m.filter(x => x[0] % 900 === 0 && x[0] + 900 <= now), today = il(now), dClosed = cut(d).filter(x => il(x[0] + 43200).d < today.d), dir = trend(dClosed);
-  const from = bot.lastT[s] || closed.at(-2)[0];
+  const from = bot.lastT[s] || closed.at(-2)[0], paused = !!(bot.bt?.[s] && bot.bt[s].n >= 6 && bot.bt[s].avg < -.25); // מפסיד בבדיקת העבר: לא שולח רעיונות חדשים
   for (let i = 0; i < closed.length; i++) {
     const b = closed[i]; if (b[0] <= from) continue;
     const cur = active().find(t => t.sym === s && t.hz === 'day');
     if (cur) step(cur, b, true);
-    else if (dir !== 'mixed' && !bot.trades.some(t => t.sym === s && t.hz === 'day' && il(t.createdAt || t.openedAt).d === il(b[0]).d)) {
+    else if (dir !== 'mixed' && !paused && !bot.trades.some(t => t.sym === s && t.hz === 'day' && il(t.createdAt || t.openedAt).d === il(b[0]).d)) {
       const x = setup(closed, i, dir); // לא נכנסים בדיעבד: רק אם השבירה קרתה עכשיו
       if (x && now - b[0] < 3600) { const k = FN[s][2]; bot.trades.unshift({ id: `${s.toLowerCase()}-${b[0]}`, sym: s, tv: FN[s][1], name: FN[s][0], side: x.side, hz: 'day', kind: 'pending', entry: tick(x.entry, k), stop: tick(x.stop, k), stop0: tick(x.stop, k), target: tick(x.target, k), date: il(b[0]).dm, createdAt: b[0], note: `המחיר ${x.side === 'long' ? 'ירד מתחת ל' : 'עלה מעל '}${x.level} (${rnd(x.lv)}), חזר ושבר מבנה ${x.side === 'long' ? 'למעלה' : 'למטה'} ב-${rnd(x.brk)}. הכניסה בתיקון של 62%.` }); }
     }
   }
   bot.lastT[s] = closed.at(-1)[0];
   const day = closed.filter(x => il(x[0]).d === today.d), H = Math.max(...day.map(x => x[2])), L = Math.min(...day.map(x => x[3])), w = WIN.find(w => today.m >= w[0] && today.m < w[1]), nx = WIN.find(w => today.m < w[0]);
-  bot.state[s] = { trend: dir, hi: isFinite(H) ? H : null, lo: isFinite(L) ? L : null, win: w ? w[2] : null, next: nx ? `${nx[2]} ${String(Math.floor(nx[0] / 60)).padStart(2, '0')}:${String(nx[0] % 60).padStart(2, '0')}` : null };
+  bot.state[s] = { trend: dir, paused, hi: isFinite(H) ? H : null, lo: isFinite(L) ? L : null, win: w ? w[2] : null, next: nx ? `${nx[2]} ${String(Math.floor(nx[0] / 60)).padStart(2, '0')}:${String(nx[0] % 60).padStart(2, '0')}` : null };
 }
 if (full || !bot.bt) { bot.bt = {}; for (const s of ['NQ', 'GC']) { const m = await bars(s, '15m', '60d'); if (m && raw[s]) bot.bt[s] = { ...backtest(m.b.filter(x => x[0] % 900 === 0), cut(raw[s].b)), days: 60 }; } }
 
