@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'scripts/live-data.mjs', 'scripts/app-data.mjs', '.github/workflows/live-data.yml']
+    paths: ['index.html', 'scripts/live-data.mjs', 'scripts/app-data.mjs', 'scripts/bot.mjs', '.github/workflows/live-data.yml']
 permissions:
   contents: write
 concurrency:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,10 +29,11 @@ jobs:
           git init -q -b data && git add app.json
           git -c user.name=live-data -c user.email=live-data@users.noreply.github.com commit -qm "app data"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
-      - run: node scripts/live-data.mjs /tmp/live.json
-      # ענף live מחזיק תמיד commit אחד בלבד, כדי שהמאגר לא יגדל
+      # ענף live: המצב הקודם נטען, מתעדכן, ונשמר כ-commit יחיד כדי שהמאגר לא יגדל
       - run: |
-          mkdir /tmp/out && cp /tmp/live.json /tmp/out/ && cd /tmp/out
-          git init -q -b live && git add live.json
+          mkdir -p /tmp/out
+          if git fetch -q --depth 1 origin live; then git archive FETCH_HEAD | tar -x -C /tmp/out; fi
+          FULL=${{ github.event_name != 'schedule' && '1' || '' }} node scripts/live-data.mjs /tmp/out
+          cd /tmp/out && git init -q -b live && git add -A
           git -c user.name=live-data -c user.email=live-data@users.noreply.github.com commit -qm "live"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live
