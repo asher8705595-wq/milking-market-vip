@@ -1,8 +1,7 @@
 name: live-data
 on:
   schedule:
-    - cron: '*/5 * * * 1-5'
-    - cron: '7 */2 * * 0,6'
+    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
