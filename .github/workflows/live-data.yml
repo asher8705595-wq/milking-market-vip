@@ -23,8 +23,7 @@ jobs:
             scripts
             index.html
           sparse-checkout-cone-mode: false
-      - if: github.event_name == 'push'
-        run: |
+      - run: |
           mkdir /tmp/app && node scripts/app-data.mjs /tmp/app/app.json && cd /tmp/app
           git init -q -b data && git add app.json
           git -c user.name=live-data -c user.email=live-data@users.noreply.github.com commit -qm "app data"
