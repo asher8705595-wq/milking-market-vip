@@ -8,6 +8,7 @@ on:
     paths: ['index.html', 'scripts/live-data.mjs', 'scripts/app-data.mjs', 'scripts/bot.mjs', '.github/workflows/live-data.yml']
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: live-data
   cancel-in-progress: false
@@ -22,7 +23,7 @@ jobs:
             scripts
             index.html
           sparse-checkout-cone-mode: false
-      - if: github.event_name != 'schedule'
+      - if: github.event_name == 'push'
         run: |
           mkdir /tmp/app && node scripts/app-data.mjs /tmp/app/app.json && cd /tmp/app
           git init -q -b data && git add app.json
@@ -32,7 +33,19 @@ jobs:
       - run: |
           mkdir -p /tmp/out
           if git fetch -q --depth 1 origin live; then git archive FETCH_HEAD | tar -x -C /tmp/out; fi
-          FULL=${{ github.event_name != 'schedule' && '1' || '' }} node scripts/live-data.mjs /tmp/out
+          FULL=${{ github.event_name == 'push' && '1' || '' }} node scripts/live-data.mjs /tmp/out
           cd /tmp/out && git init -q -b live && git add -A
           git -c user.name=live-data -c user.email=live-data@users.noreply.github.com commit -qm "live"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live
+  # מפעיל את העדכון הבא. ההמתנה (4 דקות) היא טיימר של הסביבה tick ולא תופסת שרת.
+  # אם משהו נתקע, גם ה-schedule למעלה וכל שינוי בקוד מתחילים את השרשרת מחדש.
+  next:
+    needs: update
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: tick
+    steps:
+      - run: gh workflow run live-data.yml --repo ${{ github.repository }} --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
