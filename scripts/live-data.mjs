@@ -9,7 +9,7 @@ const UA = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKi
 const MAP = { NQ: 'NQ=F', GC: 'GC=F', ES: 'ES=F', YM: 'YM=F', RTY: 'RTY=F', CL: 'CL=F', SI: 'SI=F', NG: 'NG=F', HG: 'HG=F', BRENT: 'BZ=F', BTC: 'BTC-USD', ETH: 'ETH-USD', SOL: 'SOL-USD', XRP: 'XRP-USD', DOGE: 'DOGE-USD', VIX: '^VIX', DXY: 'DX-Y.NYB', US10Y: '^TNX', EURUSD: 'EURUSD=X', GBPUSD: 'GBPUSD=X', USDJPY: 'JPY=X', USDILS: 'ILS=X', AUDUSD: 'AUDUSD=X' };
 const CORE = ['NQ', 'GC', 'ES', 'BTC'];
 const MAIN = ['NVDA', 'AAPL', 'MSFT', 'AMZN', 'META', 'GOOGL', 'TSLA', 'AMD', 'AVGO', 'NFLX', 'PLTR', 'MU', 'COIN', 'MSTR', 'HOOD', 'SMCI', 'ARM', 'INTC', 'TSM', 'JPM', 'V', 'LLY', 'UBER', 'ORCL', 'SPY', 'QQQ', 'TTWO', 'CHKP', 'BITX', 'IBIT', 'RKLB', 'NVTS', 'IREN', 'SOFI', 'COHR'];
-const MORE = 'ADBE AHR CRM NOW SNOW CRWD PANW ZS NET DDOG MDB SHOP SQ PYPL AFRM DIS NKE SBUX MCD CMG COST WMT TGT HD LOW LULU XOM CVX OXY SLB HAL BA GE CAT DE LMT RTX HON UNP UPS FDX DAL UAL BAC GS MS C WFC SCHW BLK MA AXP UNH JNJ PFE MRK ABBV AMGN GILD VRTX REGN ISRG TMO MRNA HIMS KO PEP PG PM MO T VZ TMUS CMCSA QCOM TXN MRVL ANET ASML LRCX AMAT KLAC DELL WDC SNDK STX APP RBLX ROKU SPOT PINS SNAP DASH ABNB BKNG CVNA F GM RIVN NIO BABA PDD JD ASTS LUNR IONQ RGTI QBTS OKLO SMR CEG VST GEV NEE NEM GOLD FCX MARA RIOT CLSK CRWV NBIS TEM SOUN BBAI ACHR JOBY UPST LYFT TEAM WDAY INTU TENB MNDY WIX NICE CYBR TEVA'.split(' ');
+const MORE = 'ADBE AHR CRM NOW SNOW CRWD PANW ZS NET DDOG MDB SHOP SQ PYPL AFRM DIS NKE SBUX MCD CMG COST WMT TGT HD LOW LULU XOM CVX OXY SLB HAL BA GE CAT DE LMT RTX HON UNP UPS FDX DAL UAL BAC GS MS C WFC SCHW BLK MA AXP UNH JNJ PFE MRK ABBV AMGN GILD VRTX REGN ISRG TMO MRNA HIMS KO PEP PG PM MO T VZ TMUS CMCSA QCOM TXN MRVL ANET ASML LRCX AMAT KLAC DELL WDC SNDK STX APP RBLX ROKU SPOT PINS SNAP DASH ABNB BKNG CVNA F GM RIVN NIO BABA PDD JD ASTS LUNR IONQ RGTI QBTS OKLO SMR CEG VST GEV NEE NEM GOLD FCX MARA RIOT CLSK CRWV NBIS TEM SOUN BBAI ACHR JOBY UPST LYFT TEAM WDAY INTU TENB MNDY WIX NICE CYBR TEVA FANG'.split(' ');
 const PERF = [['SPY', 'S&P 500'], ['QQQ', 'נאסד״ק 100'], ['DIA', 'דאו ג׳ונס'], ['IWM', 'ראסל 2000'], ['XLK', 'טכנולוגיה'], ['XLC', 'תקשורת'], ['XLY', 'צריכה מחזורית'], ['XLP', 'צריכה בסיסית'], ['XLF', 'פיננסים'], ['XLV', 'בריאות'], ['XLE', 'אנרגיה'], ['XLI', 'תעשייה'], ['XLB', 'חומרים'], ['XLU', 'תשתיות'], ['XLRE', 'נדל״ן']];
 async function get(path) {
   for (const h of ['query1', 'query2']) try { const r = await fetch(`https://${h}.finance.yahoo.com${path}`, { headers: UA, signal: AbortSignal.timeout(12000) }); if (r.ok) return await r.json(); if (r.status !== 404) console.log(h, r.status, path.slice(0, 50)); } catch (e) { console.log(h, e.message); }
@@ -52,8 +52,11 @@ const active = () => bot.trades.filter(t => t.kind === 'open' || t.kind === 'pen
 
 // ---- מחירים ונרות
 const quick = new Set([...CORE, 'VIX', 'DXY', 'CL', 'NVDA', 'TSLA', 'COIN', 'MSTR', 'BITX', 'SPY', ...active().map(t => t.sym), ...movers.slice(0, 30)]);
-const all = full ? new Set([...quick, ...Object.keys(MAP), ...MAIN, ...MORE, ...PERF.map(p => p[0])]) : quick;
-await pool(all, 6, async s => {
+// כל מניות ה-S&P 500, כדי שלכל עסקה יהיה גרף
+let SP = readJ(OUT + '/sp500.json', []);
+if (full) try { const r = await fetch('https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv', { signal: AbortSignal.timeout(12000) }); if (r.ok) { const l = (await r.text()).split('\n').slice(1).map(x => x.split(',')[0].trim()).filter(x => /^[A-Z.]{1,6}$/.test(x)); if (l.length > 300) { SP = l; writeFileSync(OUT + '/sp500.json', JSON.stringify(l)); } } } catch (e) { console.log(e.message); }
+const all = full ? new Set([...quick, ...Object.keys(MAP), ...MAIN, ...MORE, ...SP, ...PERF.map(p => p[0])]) : quick;
+await pool(all, 8, async s => {
   const d = await bars(s, '1d', full || s === 'SPY' ? '2y' : '1y', true); if (!d) return; raw[s] = d;
   const last = Number.isFinite(d.last) ? d.last : d.b.at(-1)[4]; live.quotes[s] = { p: rnd(last), prev: d.b.at(-2)[4] };
   const f = `${OUT}/b/${s}.json`, o = readJ(f, {}); o.at = now; o.D = cut(d.b).slice(-180);
@@ -70,7 +73,7 @@ const prevLive = readJ(OUT + '/live.json', {});
 if (full) { live.perf = PERF.filter(([s]) => raw[s]).map(([s, n]) => { const b = raw[s].b, c = live.quotes[s].p; const wk = [...b].reverse().find(x => { const d = new Date(x[0] * 1000), mon = new Date(); mon.setUTCHours(0, 0, 0, 0); mon.setUTCDate(mon.getUTCDate() - ((mon.getUTCDay() + 6) % 7)); return d < mon; }); return [s, n, +((c / b.at(-2)[4] - 1) * 100).toFixed(2), wk ? +((c / wk[4] - 1) * 100).toFixed(2) : 0]; }); writeFileSync(OUT + '/full.json', JSON.stringify({ at: now })); }
 else live.perf = prevLive.perf || [];
 live.movers = up.length ? { at: `${il(now).dm} · ${String(Math.floor(il(now).m / 60)).padStart(2, '0')}:${String(il(now).m % 60).padStart(2, '0')}`, up, dn, act } : prevLive.movers || null;
-live.at = now;
+live.at = now; live.quotes = { ...Object.fromEntries(Object.entries(prevLive.quotes || {}).filter(([s]) => active().some(t => t.sym === s))), ...live.quotes };
 
 // ---- הבוט: חוזים
 const FN = { NQ: ['נאסד״ק 100', 'OANDA:NAS100USD', .25], GC: ['זהב', 'OANDA:XAUUSD', .1] };

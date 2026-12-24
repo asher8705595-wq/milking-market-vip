@@ -59,6 +59,7 @@ button{background:none;border:0;cursor:pointer}
 .tl{display:grid;gap:8px}.tl>div{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center}.tl p{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:11px 12px}.tld{border-radius:14px;background:linear-gradient(160deg,rgba(255,210,122,.22),rgba(255,210,122,.06));color:var(--go);text-align:center;padding:8px 4px}.tld b{display:block;font-size:14px;line-height:1.2}.tld small{font-size:12px}
 .kcBar button[data-ka][aria-pressed=true]{background:rgba(70,227,167,.18);border-color:var(--mi);color:var(--mi)}
 .kcBar button{min-width:58px}
+.pch{display:block;width:100%;height:auto;aspect-ratio:360/270;margin:12px 0 10px;border-radius:14px;background:#0a1430}.thumb.kth{aspect-ratio:360/270}.tm,.an{width:calc(100% - 40px)}.tm:has(.pch){width:100%}
 </style>
 </head>
 <body>
@@ -380,13 +381,27 @@ const $f=v=>(v<0?'−':'+')+'$'+Math.abs(v).toLocaleString('en-US',{maximumFract
 const day=p=>p.prev?(cur(p)-p.prev)/p.prev*100:null;
 
 function spark(vals,stroke,W=300,H=60){const lo=Math.min(...vals),hi=Math.max(...vals),r=hi-lo||1;const d=vals.map((v,i)=>(i?'L':'M')+(W*i/(vals.length-1)).toFixed(1)+' '+(3+(H-6)*(hi-v)/r).toFixed(1)).join(' ');return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W} ${H} L0 ${H} Z" fill="${stroke}" opacity=".12"/><path d="${d}" fill="none" stroke="${stroke}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
-function candles(p,W,H,big){const b=p.bars||OH[p.sym];if(!b)return big||p.id==null?'':`<span class="thumb kth" data-kth="${esc(String(p.id))}" data-w="${W}" aria-hidden="true"></span>`;const lv=[['כניסה',p.entry,'#4fd1e8'],['סטופ',p.stop,'#ff7e7e'],['יעד',p.target,'#46e3a7']].filter(x=>typeof x[1]==='number');
- const c=cur(p),vals=[...b.flatMap(x=>[x[1],x[2]]),...lv.map(x=>x[1])];let lo=Math.min(...vals),hi=Math.max(...vals);const pd=(hi-lo)*.06;lo-=pd;hi+=pd;
- const R=big?86:46,T=6,B=6,n=b.length,X=i=>(W-R)*(i+.5)/n,Y=v=>T+(H-T-B)*(hi-v)/(hi-lo),bw=Math.max(2,(W-R)/n*.62);
- let g='';lv.forEach(([t,v,k])=>{const y=Y(v),hit=Math.abs(y-Y(c))<(big?18:14),lab=(big?t+' ':'')+fx(v),fs=big?12:10;g+=`<line x1="0" x2="${W-R+2}" y1="${y}" y2="${y}" stroke="${k}" stroke-dasharray="5 4" opacity=".85"/>`+(hit?`<rect x="2" y="${y-fs+1}" width="${lab.length*fs*.58+8}" height="${fs+6}" rx="4" fill="#0d1530"/><text x="6" y="${y+4}" fill="${k}" font-size="${fs}" font-family="Secular One">${lab}</text>`:`<text x="${W-R+6}" y="${y+4}" fill="${k}" font-size="${fs}" font-family="Secular One">${lab}</text>`)});
- b.forEach(([o,h,l,cl],i)=>{const x=X(i),k=cl>=o?'#46e3a7':'#ff7e7e';g+=`<line x1="${x}" x2="${x}" y1="${Y(h)}" y2="${Y(l)}" stroke="${k}"/><rect x="${x-bw/2}" y="${Math.min(Y(o),Y(cl))}" width="${bw}" height="${Math.max(1,Math.abs(Y(o)-Y(cl)))}" fill="${k}" rx="1"/>`});
- const yc=Y(c);g+=`<line x1="0" x2="${W-R+2}" y1="${yc}" y2="${yc}" stroke="#eef3ff" stroke-width=".6" opacity=".5"/><rect x="${W-R+2}" y="${yc-9}" width="${R-4}" height="18" rx="5" fill="#eef3ff"/><text x="${W-R+6}" y="${yc+4}" fill="#06101f" font-size="${big?12:10}" font-family="Secular One">${fx(c)}</text>`;
- return `<svg class="${big?'bigc':'thumb'}" viewBox="0 0 ${W} ${H}" direction="ltr" style="direction:ltr" role="img" aria-label="גרף נרות יומי של ${esc(p.sym)} עם כניסה, סטופ ויעד">${g}</svg>`}
+/* גרף עסקה: נרות גדולים, והעסקה מסומנת מיום הכניסה כמו כלי Long/Short: ירוק עד היעד, אדום עד הסטופ */
+const OT={};
+function tradeT0(p){if(p.openedAt)return p.openedAt;if(p.date&&/^\d{1,2}\.\d{1,2}$/.test(p.date)){const [d,m]=p.date.split('.').map(Number),n=new Date();let y=n.getUTCFullYear();if(Date.UTC(y,m-1,d)>Date.now()+864e5)y--;return Date.UTC(y,m-1,d,23,59)/1000}if(p.date&&/^\d{4}-/.test(p.date))return Date.parse(p.date+'T23:59:00Z')/1000;return p.created_at?Date.parse(p.created_at)/1000:null}
+function candles(p,W0,H0,big){const src=p.bars||OH[p.sym];if(!src)return big||p.id==null?'':`<span class="thumb kth" data-kth="${esc(String(p.id))}" data-w="360" aria-hidden="true"></span>`;
+ const W=360,H=big?330:270,all=src,N=Math.min(all.length,34),b=all.slice(-N),tt=(p.times||OT[p.sym]||[]).slice(-N),R=58,T=26,B=20,num=v=>typeof v==='number'&&isFinite(v)?v:null,e=num(p.entry),s=num(p.stop),g=num(p.target),S=p.side==='short'?-1:1,c=cur(p),closed=p.kind==='closed';
+ let lo=Math.min(...b.map(x=>x[2])),hi=Math.max(...b.map(x=>x[1]));const r0=hi-lo||hi*.02;[e,s].forEach(v=>{if(v!=null&&v>lo-r0*.6&&v<hi+r0*.6){lo=Math.min(lo,v);hi=Math.max(hi,v)}});if(g!=null&&g>lo-r0*.35&&g<hi+r0*.35){lo=Math.min(lo,g);hi=Math.max(hi,g)}const pd=(hi-lo)*.07;lo-=pd;hi+=pd;
+ const F=7,X=i=>(W-R)*(i+.5)/(N+F),Y=v=>T+(H-T-B)*(hi-v)/(hi-lo),yc=v=>Math.max(T,Math.min(H-B,Y(v))),bw=Math.max(2.5,(W-R)/(N+F)*.66),x2=W-R;
+ const t0=tradeT0(p);let i0=N-1;if(tt.length===N&&t0){i0=0;for(let i=0;i<N;i++)if(tt[i]<=t0)i0=i}const x1=Math.max(0,X(i0)),G='#46e3a7',K='#ff7e7e',lab=v=>fx(v),pc=v=>sg(S*(v-e)/e*100);let o='';
+ for(let k=1;k<5;k++){const y=T+(H-T-B)*k/5;o+=`<line x1="0" x2="${x2}" y1="${y}" y2="${y}" stroke="#7896dc" stroke-opacity=".1"/>`}
+ const zone=(v,k)=>{const a=yc(e),z=yc(v);return `<rect x="${x1}" y="${Math.min(a,z)}" width="${x2-x1}" height="${Math.max(2,Math.abs(a-z))}" fill="${k}" fill-opacity=".17"/>`};
+ if(e!=null){if(g!=null)o+=zone(g,G);if(s!=null&&s!==e)o+=zone(s,K)}
+ b.forEach(([op,h,l,cl],i)=>{const x=X(i),k=cl>=op?G:K;o+=`<line x1="${x}" x2="${x}" y1="${Y(h)}" y2="${Y(l)}" stroke="${k}" stroke-width="1.3"/><rect x="${x-bw/2}" y="${Math.min(Y(op),Y(cl))}" width="${bw}" height="${Math.max(1.4,Math.abs(Y(op)-Y(cl)))}" fill="${k}" rx=".8"/>`});
+ const used=[],tag=(v,k,fg)=>{let y=yc(v);for(let n=0;n<4;n++){const u=used.find(q=>Math.abs(q-y)<18);if(u==null)break;y=u+(y<u||(y===u&&v>c)?-18:18)}y=Math.max(10,Math.min(H-10,y));used.push(y);return `<rect x="${x2+1}" y="${y-9}" width="${R-2}" height="18" rx="5" fill="${k}"/><text x="${x2+R/2}" y="${y+4}" text-anchor="middle" fill="${fg||'#06101f'}" font-size="11.5" font-family="Secular One">${lab(v)}</text>`};
+ const word=(v,k,t)=>{const y=Y(v),out=y<T||y>H-B,yy=yc(v);return `<text x="${x2-6}" y="${v===e?yy-5:(yy>yc(e)?(out?H-B-6:yy-5):(out?T+13:yy+14))}" text-anchor="end" direction="ltr" fill="${k}" font-size="12.5" font-weight="700" font-family="Assistant" stroke="#0a1430" stroke-width="3" paint-order="stroke">${t}${out?(y<T?' ↑':' ↓'):''}</text>`};
+ if(e!=null){o+=`<line x1="${x1}" x2="${x2}" y1="${yc(e)}" y2="${yc(e)}" stroke="#eef3ff" stroke-width="1.6"/>`;if(g!=null&&Y(g)<=H-B&&Y(g)>=T)o+=`<line x1="${x1}" x2="${x2}" y1="${Y(g)}" y2="${Y(g)}" stroke="${G}" stroke-width="1.6"/>`;if(s!=null&&s!==e&&Y(s)<=H-B&&Y(s)>=T)o+=`<line x1="${x1}" x2="${x2}" y1="${Y(s)}" y2="${Y(s)}" stroke="${K}" stroke-width="1.6"/>`;
+  const ay=yc(e);o+=`<path d="${S>0?`M${x1} ${ay+3}l-7 12h14z`:`M${x1} ${ay-3}l-7 -12h14z`}" fill="${S>0?G:K}" stroke="#0a1430" stroke-width="1.5"/>`;
+  if(g!=null)o+=word(g,G,`${pc(g)} \u2067יעד\u2069`);if(s!=null&&s!==e)o+=word(s,K,`${pc(s)} \u2067סטופ\u2069`)}
+ o+=`<line x1="${X(N-1)}" x2="${x2}" y1="${yc(c)}" y2="${yc(c)}" stroke="#eef3ff" stroke-dasharray="2 3" stroke-opacity=".7"/>`;
+ o+=tag(c,'#eef3ff');if(e!=null)o+=tag(e,'#4fd1e8');if(s!=null&&s!==e)o+=tag(s,K);if(g!=null)o+=tag(g,G);
+ const dl=i=>{const d=new Date(tt[i]*1000);return d.getUTCDate()+'.'+(d.getUTCMonth()+1)};if(tt.length===N)[2,Math.round(N*.35),Math.round(N*.68)].forEach(i=>{o+=`<text x="${X(i)}" y="${H-5}" text-anchor="middle" fill="#8ea0cc" font-size="11" font-family="Assistant">${dl(i)}</text>`});
+ return `<svg class="pch" viewBox="0 0 ${W} ${H}" direction="ltr" style="direction:ltr" role="img" aria-label="גרף ${esc(p.sym)}: ${S>0?'לונג':'שורט'} מ-${e}${s!=null?', סטופ '+s:''}${g!=null?', יעד '+g:''}"><text x="8" y="17" fill="#eef3ff" font-size="13" font-family="Secular One">${esc(p.sym)}</text><g transform="translate(${16+String(p.sym).length*9},0)"><rect y="4" width="52" height="18" rx="6" fill="${S>0?G:K}"/><text x="26" y="17.5" text-anchor="middle" fill="#06101f" font-size="12" font-weight="800" font-family="Assistant">${S>0?'לונג':'שורט'}</text></g>${o}</svg>`}
 
 function tapeRender(){if(window.__tvTape)return;const FU=k=>(D.futures||[]).find(f=>f.id===k)||{};const items=[['GOLD',FU('gold').price,FU('gold').chg],['NQ',FU('nq').price,FU('nq').chg],...P.filter(p=>p.kind!=='closed'&&p.prev).map(p=>[p.sym,fx(cur(p)),day(p)]),...(D.tape||[])];
  const h=items.map(([s,v,c])=>`<span>${s==='FED'?'':mini(s)}${esc(s)} <b>${esc(v)}</b>${c==null?'':` <span class="${c<0?'dn':'up'}">${sg(c)}</span>`}</span>`).join('');$('tape').innerHTML=h+h}
@@ -588,7 +603,7 @@ function posSheet(id){const p=rows().find(x=>x.id===id);if(!p)return;if(p.src===
  <div class="anx" style="margin-top:14px"><h4>ניתוח העסקה</h4>${anHTML({sym:p.sym,side:p.side,entry:p.entry,stop:numOrNull(p.stop),target:numOrNull(p.target),cur:cur(p),closed:p.kind==='closed',qty:p.qty})}</div>
  <button class="btn b2" data-chart="${p.id}">פתיחה במסך הגרפים</button>
  ${p.src==='me'?`<button class="btn b2" data-edit="${p.id}">עריכה</button>`:`<button class="btn b1" data-copy="${p.id}">הוספה ליומן האישי שלי</button>`}${isAdmin()&&p.src==='mine'&&p.kind!=='closed'?`<button class="btn b2" data-closetrade="${p.id}">סגירת העסקה או עדכון סטופ</button>`:''}
- <p class="demo">${OH[p.sym]?'גרף נרות יומי · ':''}לא המלצת השקעה</p>`);const pv=$('psV');if(pv)pv.onclick=e=>{const b=e.target.closest('[data-pv]');if(!b)return;pv.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.dataset.pv==='live')$('psK').innerHTML=tvFrame(tvs,'15','');else psMount()};const psMount=()=>kcMount($('psK'),{sym:tvs||p.sym,tv:tvs,key:symKey(p.sym),tf:'D',lv:{entry:p.entry,stop:numOrNull(p.stop),target:numOrNull(p.target)},tradeId:p.src==='me'?null:p.id,auto:0});psMount()}
+ <p class="demo">${OH[p.sym]?'גרף נרות יומי · ':''}לא המלצת השקעה</p>`);const pv=$('psV');if(pv)pv.onclick=e=>{const b=e.target.closest('[data-pv]');if(!b)return;pv.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.dataset.pv==='live')$('psK').innerHTML=tvFrame(tvs,'15','');else psMount()};const psMount=()=>kcMount($('psK'),{sym:tvs||p.sym,tv:tvs,key:symKey(p.sym),tf:'D',tall:1,lv:{entry:p.entry,stop:numOrNull(p.stop),target:numOrNull(p.target),t0:tradeT0(p),side:p.side},tradeId:p.src==='me'?null:p.id,auto:0});psMount()}
 
 /* ===== גרפים וניתוח עסקה (סגנון TradingView) ===== */
 const TF=[['5','5ד׳'],['15','15ד׳'],['60','שעה'],['240','4ש׳'],['D','יום'],['W','שבוע']];
@@ -620,7 +635,7 @@ function savedBars(k,tf){const B=D.bars||{};let b=B[k+'|'+tf]?bParse(B[k+'|'+tf]
  return b&&b.length>1?{bars:b,src:'נתונים מ-'+D.asOf,saved:1}:null}
 const fileMem={};
 async function fileBars(k,tf){if(!/^[A-Z0-9.-]{1,10}$/.test(k))return null;let m=fileMem[k];if(!m||Date.now()-m.at>6e4)m=fileMem[k]={at:Date.now(),p:fetch(RAW+'live/b/'+k+'.json?t='+Math.floor(Date.now()/12e4)).then(r=>r.ok?r.json():null).catch(()=>null)};
- const j=await m.p;if(!j)return null;let b=j[tf];if(!b&&tf==='240'&&j['60'])b=group(j['60'],14400);if(!b&&tf==='W'&&j.D)b=group(j.D,604800,345600);if(!b||b.length<2)return null;if(j.D)OH[k]=j.D.slice(-45).map(x=>x.slice(1,5));
+ const j=await m.p;if(!j)return null;let b=j[tf];if(!b&&tf==='240'&&j['60'])b=group(j['60'],14400);if(!b&&tf==='W'&&j.D)b=group(j.D,604800,345600);if(!b||b.length<2)return null;if(j.D){OH[k]=j.D.slice(-60).map(x=>x.slice(1,5));OT[k]=j.D.slice(-60).map(x=>x[0])}
  return {bars:b,last:b[b.length-1][4],prev:j.D&&j.D.length>1?j.D[j.D.length-2][4]:null,src:'עודכן '+hhmm(j.at*1000)}}
 function getBars(sym,tf){const k=String(sym||'').toUpperCase()+'|'+tf,m=barsMem[k],ttl=tf==='D'||tf==='W'?3e5:6e4;
  if(inClaude)return Promise.resolve(savedBars(bKey(sym),tf));
@@ -692,6 +707,7 @@ function kcMount(host,o){if(!host)return null;
   const a=Math.max(0,Math.floor(S.end-S.n)),z=Math.min(b.length-1,Math.ceil(S.end)+1),bw=Math.max(1,P/S.n*.64);
   const every=Math.max(1,Math.ceil(S.n/4));ctx.fillStyle='#8ea0cc';ctx.textAlign='center';for(let i=a;i<=z;i++){if(i%every===0){const x=i2x(i);if(x>30&&x<P-30)ctx.fillText(tlab(b[i][0]),x,S.h-5)}}
   ctx.save();ctx.beginPath();ctx.rect(0,0,P,S.h);ctx.clip();
+  if(S.lv.t0&&S.lv.entry){let k=0;for(let i=0;i<b.length;i++)if(b[i][0]<=S.lv.t0)k=i;const x1=Math.max(0,i2x(k)),cy=v=>Math.max(TP,Math.min(TP+ph(),p2y(v))),z0=(v,c)=>{if(typeof v!=='number'||v===S.lv.entry)return;const a=cy(S.lv.entry),q=cy(v);ctx.fillStyle=c;ctx.globalAlpha=.16;ctx.fillRect(x1,Math.min(a,q),P-x1,Math.abs(a-q));ctx.globalAlpha=1};z0(S.lv.target,'#46e3a7');z0(S.lv.stop,'#ff7e7e');const sh=S.lv.side==='short',y=cy(S.lv.entry);ctx.fillStyle=sh?'#ff7e7e':'#46e3a7';ctx.beginPath();ctx.moveTo(x1,y+(sh?-3:3));ctx.lineTo(x1-8,y+(sh?-17:17));ctx.lineTo(x1+8,y+(sh?-17:17));ctx.fill()}
   for(let i=a;i<=z;i++){const [,o,h,l,c]=b[i],x=i2x(i),k=c>=o?'#46e3a7':'#ff7e7e';ctx.strokeStyle=k;ctx.fillStyle=k;ctx.beginPath();ctx.moveTo(Math.round(x)+.5,p2y(h));ctx.lineTo(Math.round(x)+.5,p2y(l));ctx.stroke();const y1=p2y(Math.max(o,c)),y2=p2y(Math.min(o,c));ctx.fillRect(x-bw/2,y1,bw,Math.max(1,y2-y1))}
   /* כניסה, סטופ, יעד */
   const LV=[['כניסה',S.lv.entry,'#4fd1e8'],['סטופ',S.lv.stop,'#ff7e7e'],['יעד',S.lv.target,'#46e3a7']].filter(x=>typeof x[1]==='number'&&isFinite(x[1]));
@@ -763,7 +779,7 @@ function kcMount(host,o){if(!host)return null;
 
 /* גרף קטן בכרטיס עסקה: נטען מנרות אמיתיים כשאין נרות שמורים */
 const kthQ=new Set();let kthT=null;
-function kthScan(){clearTimeout(kthT);kthT=setTimeout(()=>{document.querySelectorAll('[data-kth]:not([data-kd])').forEach(el=>{el.dataset.kd=1;const id=el.dataset.kth,p=rows().find(x=>String(x.id)===id);if(!p)return;getBars(tvSym(p),'D').then(d=>{if(!el.isConnected)return;if(!d){if(HOSTED&&p.kind!=='closed'){el.classList.remove('kth');el.style.cssText='display:block;height:200px;aspect-ratio:auto;pointer-events:none';el.innerHTML=`<iframe title="גרף חי ${esc(p.sym)}" loading="lazy" style="width:100%;height:100%;border:0" src="${tvURL(tvSym(p),'D')}"></iframe>`}return}const bars=d.bars.slice(-30).map(b=>b.slice(1));const w=+el.dataset.w||340;const h=candles({...p,bars},w,120,false);if(h)el.outerHTML=h})})},60)}
+function kthScan(){clearTimeout(kthT);kthT=setTimeout(()=>{document.querySelectorAll('[data-kth]:not([data-kd])').forEach(el=>{el.dataset.kd=1;const id=el.dataset.kth,p=rows().find(x=>String(x.id)===id);if(!p)return;getBars(tvSym(p),'D').then(d=>{if(!el.isConnected)return;if(!d){if(HOSTED&&p.kind!=='closed'){el.classList.remove('kth');el.style.cssText='display:block;height:270px;aspect-ratio:auto;pointer-events:none';el.innerHTML=`<iframe title="גרף חי ${esc(p.sym)}" loading="lazy" style="width:100%;height:100%;border:0" src="${tvURL(tvSym(p),'D')}"></iframe>`}return}const bars=d.bars.slice(-60).map(b=>b.slice(1,5)),times=d.bars.slice(-60).map(b=>b[0]);const w=+el.dataset.w||340;const h=candles({...p,bars,times},w,120,false);if(h)el.outerHTML=h})})},60)}
 if(typeof MutationObserver!=='undefined')new MutationObserver(kthScan).observe(document.documentElement,{childList:true,subtree:true});
 
 const MULT={NQ:20,MNQ:2,ES:50,MES:5,GC:100,MGC:10,YM:5,MYM:.5,RTY:50,M2K:5,CL:1000,MCL:100};
@@ -1258,7 +1274,7 @@ function applyApp(j){if(!j||typeof j!=='object')return;const A=v=>Array.isArray(
  if(A(j.positions)&&!feedBot){const B=j.positions.filter(p=>p&&p.src==='bot'&&p.id&&p.sym&&okNum(p.entry));if(B.length){for(let i=P.length-1;i>=0;i--)if(P[i].src==='bot')P.splice(i,1);B.forEach(p=>{P.push({...p});if(okNum(p.last))px[p.sym]=p.last})}}}
 function applyLive(j){if(!j||typeof j!=='object'||!j.at||Date.now()/1000-j.at>4*864e2)return;const q=j.quotes||{};
  for(const s in q)setPx(s,q[s].p,q[s].prev);
- D.bars=D.bars||{};for(const k in j.bars||{}){const b=j.bars[k];if(!Array.isArray(b)||b.length<2)continue;D.bars[k]=b;const [s,tf]=k.split('|');if(tf==='D')OH[s]=b.slice(-60).map(x=>x.slice(1));if(tf==='15'&&(s==='NQ'||s==='GC'))D.spark[s==='NQ'?'nq':'gold']=b.slice(-56).map(x=>x[4])}
+ D.bars=D.bars||{};for(const k in j.bars||{}){const b=j.bars[k];if(!Array.isArray(b)||b.length<2)continue;D.bars[k]=b;const [s,tf]=k.split('|');if(tf==='D'){OH[s]=b.slice(-60).map(x=>x.slice(1));OT[s]=b.slice(-60).map(x=>x[0])}if(tf==='15'&&(s==='NQ'||s==='GC'))D.spark[s==='NQ'?'nq':'gold']=b.slice(-56).map(x=>x[4])}
  (D.futures||[]).forEach(f=>{const x=q[f.id==='nq'?'NQ':'GC'];if(!x||!okNum(x.p)||!x.prev)return;f.price=x.p.toLocaleString('en-US',{maximumFractionDigits:f.id==='nq'?0:1});f.chg=+((x.p-x.prev)/x.prev*100).toFixed(2);const n=f.levels.find(l=>l[2]);if(n){n[0]=f.price;const v=l=>parseFloat(String(l[0]).replace(/,/g,''));f.levels.sort((a,b)=>v(b)-v(a))}});
  if(j.movers&&Array.isArray(j.movers.up)&&j.movers.up.length)D.movers=j.movers;
  D.tape=['ES','BTC','NVDA','TSLA','VIX'].filter(s=>q[s]&&q[s].prev).map(s=>[s,fx(q[s].p),(q[s].p-q[s].prev)/q[s].prev*100]);
@@ -1268,7 +1284,7 @@ async function feedPull(){if(document.hidden)return;const b=Math.floor(Date.now(
  const sc=document.querySelector('.scr.on'),y=sc&&sc.scrollTop;renderAll();if(sc)sc.scrollTop=y;if(!window.__tvOk)liveBadge(false)}
 /* מחיר כמעט חי לעסקאות הפתוחות, מהשרת של האפליקציה */
 async function livePrices(){if(document.hidden)return;const S=[...new Map(rows().filter(p=>p.kind!=='closed').map(p=>[p.sym,tvSym(p)])).entries()].slice(0,12);
- for(const [s,tv] of S){if(feedLive&&feedLive.quotes&&feedLive.quotes[s])continue;const d=await getBars(tv,'D');if(d&&!d.saved&&okNum(d.last))tick(s,d.last)}}
+ for(const [s,tv] of S){if(feedLive&&feedLive.quotes&&feedLive.quotes[s])continue;const d=await getBars(tv,'D');if(d&&!d.saved&&okNum(d.last)){setPx(s,px[s]===d.last?d.last:px[s]||d.last,d.prev);tick(s,d.last)}}jRender()}
 function feedStart(){if(inClaude)return;feedPull();setInterval(feedPull,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)feedPull()});if(HOSTED){setTimeout(livePrices,4000);setInterval(livePrices,6e4)}}
 
 function renderAll(){tapeRender();chat();news();week();trades();academy();bot();aiRender();jRender();if(!document.querySelector('[data-pane="bot:sig"]').hidden)sigShow()}
