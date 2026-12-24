@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/live-data.mjs', '.github/workflows/live-data.yml']
+    paths: ['index.html', 'scripts/live-data.mjs', 'scripts/app-data.mjs', '.github/workflows/live-data.yml']
 permissions:
   contents: write
 concurrency:
@@ -23,6 +23,12 @@ jobs:
             scripts
             index.html
           sparse-checkout-cone-mode: false
+      - if: github.event_name != 'schedule'
+        run: |
+          mkdir /tmp/app && node scripts/app-data.mjs /tmp/app/app.json && cd /tmp/app
+          git init -q -b data && git add app.json
+          git -c user.name=live-data -c user.email=live-data@users.noreply.github.com commit -qm "app data"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
       - run: node scripts/live-data.mjs /tmp/live.json
       # ענף live מחזיק תמיד commit אחד בלבד, כדי שהמאגר לא יגדל
       - run: |

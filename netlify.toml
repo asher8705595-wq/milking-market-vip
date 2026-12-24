@@ -1,5 +1,6 @@
 [build]
   publish = "."
+  ignore = "bash scripts/netlify-ignore.sh"
 
 [[headers]]
   for = "/index.html"
