@@ -1,0 +1,32 @@
+name: live-data
+on:
+  schedule:
+    - cron: '*/5 * * * 1-5'
+    - cron: '7 */2 * * 0,6'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/live-data.mjs', '.github/workflows/live-data.yml']
+permissions:
+  contents: write
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            index.html
+          sparse-checkout-cone-mode: false
+      - run: node scripts/live-data.mjs /tmp/live.json
+      # ענף live מחזיק תמיד commit אחד בלבד, כדי שהמאגר לא יגדל
+      - run: |
+          mkdir /tmp/out && cp /tmp/live.json /tmp/out/ && cd /tmp/out
+          git init -q -b live && git add live.json
+          git -c user.name=live-data -c user.email=live-data@users.noreply.github.com commit -qm "live"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live
