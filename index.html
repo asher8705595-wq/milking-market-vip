@@ -1293,6 +1293,10 @@ let insEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefaul
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function installSheet(){if(insEv){insEv.prompt();insEv=null;return}sheet(`<h3 style="font-size:23px">התקנה בטלפון</h3><div class="wkl" style="margin-top:12px"><div><span>1️⃣</span><p><b>אייפון:</b> פותחים את הכתובת ב-Safari ולוחצים על כפתור השיתוף.</p></div><div><span>2️⃣</span><p>בוחרים "הוספה למסך הבית".</p></div><div><span>🤖</span><p><b>אנדרואיד:</b> ב-Chrome, תפריט שלוש הנקודות, "התקנת האפליקציה".</p></div></div>`)}
 if(!inClaude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* גרסה חדשה נטענת לבד, באותו קישור: בודקים כל 3 דקות ובכל חזרה לאפליקציה. לא מרעננים באמצע כתיבה או כשחלון פתוח */
+let verNow=null,verNew=false;const verBusy=()=>{const a=document.activeElement;return $('sheet').classList.contains('on')&&!$('lgMail')||(a&&/INPUT|TEXTAREA/.test(a.tagName))||[...document.querySelectorAll('#msgIn,#aiIn,#lgMail,#lgPass,[data-cf]')].some(i=>i.value&&i.value!==i.defaultValue)||!!document.querySelector('video:not([paused])')&&[...document.querySelectorAll('video')].some(v=>!v.paused)};
+async function verCheck(){if(document.hidden)return;try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),v=r.ok&&(r.headers.get('etag')||r.headers.get('last-modified'));if(!v)return;if(!verNow)verNow=v;else if(v!==verNow)verNew=true}catch(e){}if(verNew&&!verBusy()&&!/access_token=/.test(location.hash))location.reload()}
+if(!inClaude&&/^https?:$/.test(location.protocol)){verCheck();setInterval(verCheck,18e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(verCheck,600)})}
 go(location.hash.slice(1)||'chat');boot();feedStart();
 }
 </script>
