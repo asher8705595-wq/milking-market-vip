@@ -1,5 +1,5 @@
 // האפליקציה תמיד נטענת מהרשת (גרסה אחרונה). אם אין רשת, מוצגת הגרסה האחרונה שנשמרה.
-const C = 'vip-1';
+const C = 'vip-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
