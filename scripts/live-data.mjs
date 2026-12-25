@@ -32,7 +32,7 @@ const cut = b => b.map(x => x.slice(0, 5));
 
 const base = JSON.parse(readFileSync('index.html', 'utf8').match(/id="data">([\s\S]*?)<\/script>/)[1]);
 const live = { at: 0, quotes: {}, bars: {}, movers: null, perf: [] }, raw = {};
-const full = now - (readJ(OUT + '/full.json', { at: 0 }).at) > 1700 || process.env.FULL === '1' || !('otc' in readJ(OUT + '/live.json', {}));
+const full = now - (readJ(OUT + '/full.json', { at: 0 }).at) > 1700 || process.env.FULL === '1' || !readJ(OUT + '/live.json', {}).otc?.length;
 
 // ---- מניות שזזות
 const scr = async id => { const j = await get(`/v1/finance/screener/predefined/saved?scrIds=${id}&count=50`); return (j?.finance?.result?.[0]?.quotes || []).filter(q => q.marketCap > 5e9 && Number.isFinite(q.regularMarketChangePercent)).slice(0, 10).map(q => [q.symbol, String(q.shortName || q.symbol).replace(/,? (Inc|Corp|Corporation|PBC|Ltd|Limited|Holdings?|Holdlings|Company|Co|plc|N\.V)\b\.?.*$/i, '').slice(0, 22), rnd(q.regularMarketPrice), +q.regularMarketChangePercent.toFixed(2)]); };
