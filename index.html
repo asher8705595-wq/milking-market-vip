@@ -1285,7 +1285,7 @@ function loginSheet(){sheet(`<h3 style="font-size:24px">כניסה לחולבי�
   $('lgNote').textContent=error?(/seconds/i.test(String(error.message))?'נשלח קישור לפני רגע. בודקים גם בספאם.':'כרגע אי אפשר לשלוח עוד מיילים. '+(RS_ON?'מבקשים אישור מהמנהל, כאן למטה.':'מנסים שוב בעוד שעה.')):'אם המייל רשום, נשלח אליו קישור מ-Supabase, באנגלית. בודקים גם בספאם. '+(RS_ON?'לא הגיע תוך כמה דקות? מבקשים אישור מהמנהל, כאן למטה.':'לא הגיע? פונים למנהל.');$('lgAdm').hidden=!RS_ON};
  $('lgAdm').onclick=()=>{const m=$('lgMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){$('lgNote').textContent='כותבים למעלה את המייל שנרשמת איתו.';$('lgMail').focus();return}rsAsk(m)}}
 /* ===== איפוס סיסמה באישור מנהל, למי שהמייל לא מגיע אליו ===== */
-const RS_ON=false; /* true רק אחרי שהפונקציה reset באוויר */
+const RS_ON=true;
 let rsT=0;const rsCall=b=>fetch(window.APP_CONFIG.supabaseUrl+'/functions/v1/reset',{method:'POST',headers:{apikey:window.APP_CONFIG.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>({ok:r.ok,...(await r.json())}));
 async function rsAsk(mail){const n=$('lgNote'),b=$('lgAdm');b.disabled=true;n.textContent='שולח בקשה...';try{const r=await rsCall({do:'ask',email:mail});if(!r.ok||!r.id){n.textContent=r.error==='busy'?'יש הרבה בקשות כרגע. מנסים שוב בעוד שעה.':'לא הצליח. מנסים שוב בעוד רגע.';b.disabled=false;return}sv('rs',{id:r.id,secret:r.secret,code:r.code,mail,t:Date.now()});pushPing();rsSheet()}catch(e){n.textContent='אין חיבור. מנסים שוב.';b.disabled=false}}
 const rsGet=()=>{const r=ld('rs',null);return RS_ON&&r&&r.id&&Date.now()-r.t<72e5?r:null};
