@@ -79,6 +79,10 @@ create table if not exists public.push_queue (
   created_at timestamptz not null default now(),
   sent_at timestamptz
 );
+-- התראה אישית: רק למכשירים של חבר אחד
+alter table public.push_queue add column if not exists user_id uuid references public.profiles(id) on delete cascade;
+alter table public.push_queue drop constraint if exists push_queue_audience_check;
+alter table public.push_queue add constraint push_queue_audience_check check (audience in ('all','vip','admin') or (audience = 'one' and user_id is not null));
 alter table public.push_queue enable row level security;
 revoke all on public.push_queue from anon, authenticated;
 
@@ -103,6 +107,9 @@ begin
   delete from public.push_subs where endpoint = e and user_id <> auth.uid();
   insert into public.push_subs (user_id, endpoint, p256dh, auth) values (auth.uid(), e, k, a)
   on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth;
+  insert into public.push_queue (key, audience, user_id, title, body, url)
+  values ('hi:' || auth.uid() || ':' || to_char(now(), 'YYYYMMDDHH24MI'), 'one', auth.uid(), 'ההתראות פועלות 🔔', 'מעכשיו נודיע לך כאן על עסקאות חדשות.', '#trades')
+  on conflict (key) do nothing;
 end $$;
 revoke execute on function public.push_register(text, text, text) from public, anon;
 grant execute on function public.push_register(text, text, text) to authenticated;

@@ -27,11 +27,11 @@ Deno.serve(async (req) => {
     if (error) throw error;
     out.queued = jobs!.length;
     if (jobs!.length) {
-      const { data: subs } = await db.from('push_subs').select('id,endpoint,p256dh,auth,trades,bot,profiles(vip,role)').limit(5000);
+      const { data: subs } = await db.from('push_subs').select('id,user_id,endpoint,p256dh,auth,trades,bot,profiles(vip,role)').limit(5000);
       const todo: [any, any][] = [];
       for (const j of jobs!) for (const s of (subs || []) as any[]) {
         const admin = s.profiles?.role === 'admin', vip = admin || s.profiles?.vip;
-        if (j.audience === 'admin' ? admin : j.audience === 'vip' ? vip && s.bot : s.trades) todo.push([j, s]);
+        if (j.audience === 'one' ? s.user_id === j.user_id : j.audience === 'admin' ? admin : j.audience === 'vip' ? vip && s.bot : s.trades) todo.push([j, s]);
       }
       const dead: number[] = [];
       for (let i = 0; i < todo.length; i += 40) await Promise.all(todo.slice(i, i + 40).map(async ([j, s]) => {

@@ -22,6 +22,7 @@ jobs:
           sparse-checkout: |
             scripts
             index.html
+            config.js
           sparse-checkout-cone-mode: false
       - run: |
           mkdir /tmp/app && node scripts/app-data.mjs /tmp/app/app.json && cd /tmp/app
@@ -36,6 +37,9 @@ jobs:
           cd /tmp/out && git init -q -b live && git add -A
           git -c user.name=live-data -c user.email=live-data@users.noreply.github.com commit -qm "live"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live
+      # שליחת התראות: הפונקציה בודקת לבד אם יש משהו חדש. המפתח ציבורי, מתוך config.js
+      - run: |
+          node -e 'global.window={};require("./config.js");const c=window.APP_CONFIG;fetch(c.supabaseUrl+"/functions/v1/push",{method:"POST",headers:{apikey:c.supabaseAnonKey,"Content-Type":"application/json"},body:"{}"}).then(async r=>console.log(r.status,await r.text())).catch(e=>console.log(String(e)))'
   # מפעיל את העדכון הבא. ההמתנה (4 דקות) היא טיימר של הסביבה tick ולא תופסת שרת.
   # אם משהו נתקע, גם ה-schedule למעלה וכל שינוי בקוד מתחילים את השרשרת מחדש.
   next:
