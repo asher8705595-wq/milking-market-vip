@@ -1,7 +1,7 @@
 // השרת של האפליקציה, רץ ב-GitHub Actions כל כמה דקות, בחינם ובלי מפתחות.
 // live.json: מחירים, נרות עיקריים, מניות שזזות, ביצועים. b/SYM.json: נרות לכל מניה. bot.json: הבוט, שרץ לבד.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { setup, step, swing, backtest, trend, il, WIN, R } from './bot.mjs';
+import { step, swing, il, R, PRO, RULES, look } from './bot.mjs';
 const OUT = process.argv[2] || '/tmp/out', now = Math.floor(Date.now() / 1000);
 mkdirSync(OUT + '/b', { recursive: true });
 const readJ = (f, d) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return d; } };
@@ -53,13 +53,13 @@ bot.trades.forEach(t => { if (!t.stop0 && S0[t.id]) t.stop0 = S0[t.id]; });
 const active = () => bot.trades.filter(t => t.kind === 'open' || t.kind === 'pending');
 
 // ---- מחירים ונרות
-const quick = new Set([...CORE, 'VIX', 'DXY', 'CL', 'NVDA', 'TSLA', 'COIN', 'MSTR', 'BITX', 'SPY', ...active().map(t => t.sym), ...movers.slice(0, 30)]);
+const quick = new Set([...CORE, ...Object.keys(PRO), 'VIX', 'DXY', 'CL', 'NVDA', 'TSLA', 'COIN', 'MSTR', 'BITX', 'SPY', ...active().map(t => t.sym), ...movers.slice(0, 30)]);
 // כל מניות ה-S&P 500, כדי שלכל עסקה יהיה גרף
 let SP = readJ(OUT + '/sp500.json', []);
 if (full) try { const r = await fetch('https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv', { signal: AbortSignal.timeout(12000) }); if (r.ok) { const l = (await r.text()).split('\n').slice(1).map(x => x.split(',')[0].trim()).filter(x => /^[A-Z.]{1,6}$/.test(x)); if (l.length > 300) { SP = l; writeFileSync(OUT + '/sp500.json', JSON.stringify(l)); } } } catch (e) { console.log(e.message); }
 const all = full ? new Set([...quick, ...Object.keys(MAP), ...MAIN, ...MORE, ...SP, ...OTC.map(o => o[0]), ...PERF.map(p => p[0])]) : quick;
 await pool(all, 8, async s => {
-  const d = await bars(s, '1d', full || s === 'SPY' ? '2y' : '1y', true); if (!d) return; raw[s] = d;
+  const d = await bars(s, '1d', full || s === 'SPY' || PRO[s] ? '2y' : '1y', true); if (!d) return; raw[s] = d;
   const last = Number.isFinite(d.last) ? d.last : d.b.at(-1)[4]; live.quotes[s] = { p: rnd(last), prev: d.b.at(-2)[4] };
   const f = `${OUT}/b/${s}.json`, o = readJ(f, {}); o.at = now; o.D = cut(d.b).slice(-180);
   if (CORE.includes(s) || (full && (MAIN.includes(s) || MAP[s])) || active().some(t => t.sym === s) || (movers.includes(s) && !o['15'])) {
@@ -79,28 +79,38 @@ if (full) console.log('otc', live.otc.length, OTC.filter(([s]) => !raw[s]).map(x
 live.movers = up.length ? { at: `${il(now).dm} · ${String(Math.floor(il(now).m / 60)).padStart(2, '0')}:${String(il(now).m % 60).padStart(2, '0')}`, up, dn, act } : prevLive.movers || null;
 live.at = now; live.quotes = { ...Object.fromEntries(Object.entries(prevLive.quotes || {}).filter(([s]) => active().some(t => t.sym === s))), ...live.quotes };
 
-// ---- הבוט: חוזים
-const FN = { NQ: ['נאסד״ק 100', 'OANDA:NAS100USD', .25], GC: ['זהב', 'OANDA:XAUUSD', .1] };
-const tick = (v, k) => +(Math.round(v / k) * k).toFixed(2);
-bot.state = {};
-for (const s of ['NQ', 'GC']) {
-  const m = raw[s]?.m15, d = raw[s]?.b; if (!m || !d) { continue; }
-  const closed = m.filter(x => x[0] % 900 === 0 && x[0] + 900 <= now), today = il(now), dClosed = cut(d).filter(x => il(x[0] + 43200).d < today.d), dir = trend(dClosed);
-  const from = bot.lastT[s] || closed.at(-2)[0], paused = !!(bot.bt?.[s] && bot.bt[s].n >= 6 && bot.bt[s].avg < -.25); // מפסיד בבדיקת העבר: לא שולח רעיונות חדשים
-  for (let i = 0; i < closed.length; i++) {
-    const b = closed[i]; if (b[0] <= from) continue;
-    const cur = active().find(t => t.sym === s && t.hz === 'day');
-    if (cur) step(cur, b, true);
-    else if (dir !== 'mixed' && !paused && !bot.trades.some(t => t.sym === s && t.hz === 'day' && il(t.createdAt || t.openedAt).d === il(b[0]).d)) {
-      const x = setup(closed, i, dir); // לא נכנסים בדיעבד: רק אם השבירה קרתה עכשיו
-      if (x && now - b[0] < 3600) { const k = FN[s][2]; bot.trades.unshift({ id: `${s.toLowerCase()}-${b[0]}`, sym: s, tv: FN[s][1], name: FN[s][0], side: x.side, hz: 'day', kind: 'pending', entry: tick(x.entry, k), stop: tick(x.stop, k), stop0: tick(x.stop, k), target: tick(x.target, k), date: il(b[0]).dm, createdAt: b[0], note: `המחיר ${x.side === 'long' ? 'ירד מתחת ל' : 'עלה מעל '}${x.level} (${rnd(x.lv)}), חזר ושבר מבנה ${x.side === 'long' ? 'למעלה' : 'למטה'} ב-${rnd(x.brk)}. הכניסה בתיקון של 62%.` }); }
-    }
+// ---- הבוט: חוזים. פריצת שיא 50 יום עם המגמה, על כל השווקים יחד (הכללים והבדיקה ב-bot.mjs)
+const tick = (v, k) => +(Math.round(v / k) * k).toFixed(4);
+bot.state = {}; delete bot.bt; delete bot.lastT;
+// נר יומי חי מגיע מ-Yahoo עם שעה באמצע היום: מיישרים לתחילת יום המסחר (18:00 בניו יורק פותח את היום הבא)
+const nyF = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const align = (b, s) => { const o = []; for (const x of b) { let t = x[0]; if (s === 'BTC') t -= t % 86400; else { const [h, m] = nyF.format(new Date(t * 1000)).split(':').map(Number); t = t - t % 60 - h * 3600 - m * 60 + (h >= 18 ? 86400 : 0); } const z = o.at(-1); if (z && t - z[0] < 80000) { z[2] = Math.max(z[2], x[2]); z[3] = Math.min(z[3], x[3]); z[4] = x[4]; } else o.push([t, ...x.slice(1)]); } return o; };
+const isPro = t => t.hz === 'pro', cands = [];
+for (const s in PRO) {
+  const d = raw[s]?.b; if (!d) { console.log('pro: no data', s); continue; }
+  const M = PRO[s], len = s === 'BTC' ? 86400 : 17 * 3600 + 300, closed = align(cut(d), s).filter(x => x[0] + len <= now), m15 = (raw[s].m15 || []).filter(x => x[0] % 900 === 0 && x[0] + 900 <= now);
+  const x = look(closed), end = closed.at(-1)[0] + len, t = active().find(t => isPro(t) && t.sym === s); if (!x) continue;
+  if (t) for (const b of m15) {
+    if (b[0] < (t.kind === 'pending' ? t.createdAt : t.chk + 1)) continue;
+    if (t.kind === 'pending') { // כניסה במחיר הפתיחה הראשון אחרי האיתות. הסטופ והיעד נמדדים ממחיר הכניסה האמיתי
+      Object.assign(t, { kind: 'open', openedAt: b[0], entry: tick(b[1], M.k) }); t.stop = t.stop0 = tick(t.entry - t.rk, M.k); t.target = tick(t.entry + RULES.rr * t.rk, M.k);
+    } else if (closed.filter(q => q[0] + len > t.openedAt && q[0] + len <= b[0]).length > RULES.days) { Object.assign(t, { kind: 'closed', exit: b[1], how: 'עברו 20 ימי מסחר', closedAt: b[0] }); break; }
+    step(t, b, false); t.chk = b[0]; if (t.kind !== 'open') break;
   }
-  bot.lastT[s] = closed.at(-1)[0];
-  const day = closed.filter(x => il(x[0]).d === today.d), H = Math.max(...day.map(x => x[2])), L = Math.min(...day.map(x => x[3])), w = WIN.find(w => today.m >= w[0] && today.m < w[1]), nx = WIN.find(w => today.m < w[0]);
-  bot.state[s] = { trend: dir, paused, hi: isFinite(H) ? H : null, lo: isFinite(L) ? L : null, win: w ? w[2] : null, next: nx ? `${nx[2]} ${String(Math.floor(nx[0] / 60)).padStart(2, '0')}:${String(nx[0] % 60).padStart(2, '0')}` : null };
+  if (t?.kind === 'pending' && now - t.createdAt > 4 * 86400) Object.assign(t, { kind: 'cancelled', closedAt: now, how: 'לא היה מסחר' });
+  const last = live.quotes[s]?.p, busy = active().find(t => isPro(t) && PRO[t.sym].g === M.g);
+  bot.state[s] = { up: x.up, c: x.c, s50: rnd(x.s50), s200: rnd(x.s200), atr: rnd(x.atr), level: rnd(x.sig ? x.level : x.next), away: +((x.sig ? 0 : (x.next - (last ?? x.c)) / x.atr)).toFixed(1), sig: x.sig, risk: Math.round(x.atr * M.pv), busy: busy ? busy.sym : null, asOf: closed.at(-1)[0] };
+  // איתות חי בלבד: הנר היומי נסגר עכשיו, ולא נכנסים בדיעבד
+  if (x.sig && now - end < 6 * 3600 && bot.proDay?.[s] !== closed.at(-1)[0] && !active().some(t => isPro(t) && t.sym === s)) cands.push([s, x, closed.at(-1)[0]]);
 }
-if (full || !bot.bt) { bot.bt = {}; for (const s of ['NQ', 'GC']) { const m = await bars(s, '15m', '60d'); if (m && raw[s]) bot.bt[s] = { ...backtest(m.b.filter(x => x[0] % 900 === 0), cut(raw[s].b)), days: 60 }; } }
+// בוחרים רק את הטובות: פחות מתוחה קודם, עסקה אחת לכל קבוצה, עד 4 פתוחות
+bot.proDay ||= {};
+for (const [s, x, day] of cands.sort((a, b) => a[1].stretch - b[1].stretch)) {
+  bot.proDay[s] = day; const M = PRO[s], on = active().filter(isPro); if (on.length >= RULES.maxOpen || on.some(t => PRO[t.sym].g === M.g)) continue;
+  const rk = x.atr * RULES.stopATR, entry = tick(x.c, M.k);
+  bot.trades.unshift({ id: `${s.toLowerCase()}-${day}`, sym: s, tv: M.tv, name: M.n, side: 'long', hz: 'pro', kind: 'pending', entry, rk, stop: tick(entry - rk, M.k), stop0: tick(entry - rk, M.k), target: tick(entry + RULES.rr * rk, M.k), date: il(now).dm, createdAt: now, chk: now,
+    note: `המחיר סגר ב-${rnd(x.c)}, מעל השיא של 50 הימים האחרונים (${rnd(x.level)}). ממוצע 50 (${rnd(x.s50)}) מעל ממוצע 200 (${rnd(x.s200)}), כלומר המגמה עולה. הסטופ במרחק של תנועה יומית ממוצעת אחת (${rnd(x.atr)}), והיעד פי 3 ממנו. אם אחרי 20 ימי מסחר לא הגיע לאף אחד מהם, יוצאים.` });
+}
 
 // ---- הבוט: מניות. מחיר נוכחי בכל ריצה, ונר יומי מלא בסוף היום
 const ilN = il(now), wd = new Date(now * 1000).getUTCDay();
@@ -118,4 +128,4 @@ bot.trades = [...active(), ...bot.trades.filter(t => t.kind === 'closed' || t.ki
 bot.trades.forEach(t => { const q = live.quotes[t.sym]; if (q) { t.last = q.p; t.prev = q.prev; } if (t.kind === 'closed') t.r = +R(t).toFixed(2); });
 bot.at = now;
 writeFileSync(OUT + '/bot.json', JSON.stringify(bot)); writeFileSync(OUT + '/live.json', JSON.stringify(live));
-console.log('bot', JSON.stringify(bot.state), JSON.stringify(bot.bt), active().map(t => t.sym + ' ' + t.kind).join(', '));
+console.log('bot', JSON.stringify(bot.state), active().map(t => t.sym + ' ' + t.kind).join(', '));
