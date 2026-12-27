@@ -36,3 +36,9 @@ export function botEvents(j, now) {
   }
   return E;
 }
+// אילו התראות מחיר נפגעו. מחיר ישן מחצי שעה לא נחשב.
+export function alertHits(rows, live, now) {
+  const q = live && live.quotes; if (!q || !live.at || now - live.at * 1000 > 18e5) return [];
+  return rows.map(a => ({ a, p: q[a.sym] && Number(q[a.sym].p) })).filter(({ a, p }) => p > 0 && live.at * 1000 >= Date.parse(a.created_at) && (a.dir === 'up' ? p >= Number(a.price) : p <= Number(a.price)));
+}
+export const alertMsg = (a, p) => { const n = { NQ: 'נאסד״ק 100', GC: 'זהב', ES: 'S&P 500', BTC: 'ביטקוין' }[a.sym] || a.sym, f = v => Number(v).toLocaleString('en-US', { maximumFractionDigits: v < 10 ? 4 : 2 }); return { key: `a:${a.id}`, audience: 'one', user_id: a.user_id, title: `${a.dir === 'up' ? '📈' : '📉'} ${n} ${a.dir === 'up' ? 'עלה מעל' : 'ירד מתחת'} ${f(a.price)}`, body: `המחיר עכשיו ${f(p)} · התראת מחיר שהגדרת`, url: `#charts:${a.sym}` }; };

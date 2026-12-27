@@ -1,9 +1,10 @@
 // שליחת ההתראות לטלפונים. הקריאה לכתובת לא מקבלת תוכן: היא רק שולחת את מה שכבר מחכה בתור במסד.
 // המפתחות נוצרים כאן בפעם הראשונה ונשמרים בטבלה שרק השרת קורא.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { encrypt, vapid, newKeys, botEvents } from './push.js';
+import { encrypt, vapid, newKeys, botEvents, alertHits, alertMsg } from './push.js';
 
 const BOT = 'https://raw.githubusercontent.com/asher8705595-wq/milking-market-vip/live/bot.json';
+const LIVE = BOT.replace('bot.json', 'live.json');
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
 
 Deno.serve(async (req) => {
@@ -22,6 +23,17 @@ Deno.serve(async (req) => {
       const ev = r.ok ? botEvents(await r.json(), Date.now()) : [];
       if (ev.length) await db.from('push_queue').upsert(ev, { onConflict: 'key', ignoreDuplicates: true });
     } catch (e) { console.log('bot', String(e)); }
+    try {
+      const { data: al, error: ae } = await db.from('price_alerts').select('id,user_id,sym,price,dir,created_at').is('hit_at', null).limit(5000);
+      if (ae) throw ae;
+      if (al!.length) {
+        const r = await fetch(LIVE + '?t=' + Date.now());
+        for (const { a, p } of r.ok ? alertHits(al!, await r.json(), Date.now()) : []) {
+          const { error: qe } = await db.from('push_queue').upsert(alertMsg(a, p), { onConflict: 'key', ignoreDuplicates: true });
+          if (!qe) await db.from('price_alerts').update({ hit_at: new Date().toISOString(), hit_price: p }).eq('id', a.id).is('hit_at', null);
+        }
+      }
+    } catch (e) { console.log('alerts', JSON.stringify(e), String(e)); }
     const { data: jobs, error } = await db.from('push_queue').update({ sent_at: new Date().toISOString() })
       .is('sent_at', null).gt('created_at', new Date(Date.now() - 36e5).toISOString()).select('*');
     if (error) throw error;

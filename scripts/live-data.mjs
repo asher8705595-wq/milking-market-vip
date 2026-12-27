@@ -54,6 +54,8 @@ const active = () => bot.trades.filter(t => t.kind === 'open' || t.kind === 'pen
 
 // ---- מחירים ונרות
 const quick = new Set([...CORE, ...Object.keys(PRO), 'VIX', 'DXY', 'CL', 'NVDA', 'TSLA', 'COIN', 'MSTR', 'BITX', 'SPY', ...active().map(t => t.sym), ...movers.slice(0, 30)]);
+// מניות שחברים ביקשו עליהן התראת מחיר (רק שמות)
+try { globalThis.window = {}; new Function('window', readFileSync('config.js', 'utf8'))(globalThis.window); const c = window.APP_CONFIG, r = await fetch(c.supabaseUrl + '/rest/v1/rpc/alert_symbols', { method: 'POST', headers: { apikey: c.supabaseAnonKey, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) }); const l = r.ok ? await r.json() : []; if (Array.isArray(l)) l.filter(x => /^[A-Z0-9.-]{1,10}$/.test(x)).slice(0, 80).forEach(x => quick.add(x)); console.log('alerts', r.status, l.length); } catch (e) { console.log('alerts', e.message); }
 // כל מניות ה-S&P 500, כדי שלכל עסקה יהיה גרף
 let SP = readJ(OUT + '/sp500.json', []);
 if (full) try { const r = await fetch('https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv', { signal: AbortSignal.timeout(12000) }); if (r.ok) { const l = (await r.text()).split('\n').slice(1).map(x => x.split(',')[0].trim()).filter(x => /^[A-Z.]{1,6}$/.test(x)); if (l.length > 300) { SP = l; writeFileSync(OUT + '/sp500.json', JSON.stringify(l)); } } } catch (e) { console.log(e.message); }
@@ -77,7 +79,7 @@ else live.perf = prevLive.perf || [];
 live.otc = full ? OTC.filter(([s]) => raw[s]).map(([s, n]) => { const b = raw[s].b.slice(-20), q = live.quotes[s]; return [s, n, q.p, +((q.p / q.prev - 1) * 100).toFixed(2), Math.round(b.reduce((a, x) => a + x[4] * x[5], 0) / b.length), String(raw[s].exch || '').replace(/^OTC Markets ?/i, '')]; }).sort((a, b) => b[4] - a[4]) : prevLive.otc || [];
 if (full) console.log('otc', live.otc.length, OTC.filter(([s]) => !raw[s]).map(x => x[0]).join(','), JSON.stringify(live.otc.slice(0, 3)));
 live.movers = up.length ? { at: `${il(now).dm} · ${String(Math.floor(il(now).m / 60)).padStart(2, '0')}:${String(il(now).m % 60).padStart(2, '0')}`, up, dn, act } : prevLive.movers || null;
-live.at = now; live.quotes = { ...Object.fromEntries(Object.entries(prevLive.quotes || {}).filter(([s]) => active().some(t => t.sym === s))), ...live.quotes };
+live.day = raw.SPY ? raw.SPY.b.at(-1)[0] : prevLive.day; live.at = now; live.quotes = { ...Object.fromEntries(Object.entries(prevLive.quotes || {}).filter(([s]) => active().some(t => t.sym === s))), ...live.quotes };
 
 // ---- הבוט: חוזים. פריצת שיא 50 יום עם המגמה, על כל השווקים יחד (הכללים והבדיקה ב-bot.mjs)
 const tick = (v, k) => +(Math.round(v / k) * k).toFixed(4);

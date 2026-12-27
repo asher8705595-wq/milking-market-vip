@@ -42,8 +42,15 @@ function botEvents(j, now) {
   }
   return E;
 }
+// אילו התראות מחיר נפגעו. מחיר ישן מחצי שעה לא נחשב.
+function alertHits(rows, live, now) {
+  const q = live && live.quotes; if (!q || !live.at || now - live.at * 1000 > 18e5) return [];
+  return rows.map(a => ({ a, p: q[a.sym] && Number(q[a.sym].p) })).filter(({ a, p }) => p > 0 && live.at * 1000 >= Date.parse(a.created_at) && (a.dir === 'up' ? p >= Number(a.price) : p <= Number(a.price)));
+}
+const alertMsg = (a, p) => { const n = { NQ: 'נאסד״ק 100', GC: 'זהב', ES: 'S&P 500', BTC: 'ביטקוין' }[a.sym] || a.sym, f = v => Number(v).toLocaleString('en-US', { maximumFractionDigits: v < 10 ? 4 : 2 }); return { key: `a:${a.id}`, audience: 'one', user_id: a.user_id, title: `${a.dir === 'up' ? '📈' : '📉'} ${n} ${a.dir === 'up' ? 'עלה מעל' : 'ירד מתחת'} ${f(a.price)}`, body: `המחיר עכשיו ${f(p)} · התראת מחיר שהגדרת`, url: `#charts:${a.sym}` }; };
 
 const BOT = 'https://raw.githubusercontent.com/asher8705595-wq/milking-market-vip/live/bot.json';
+const LIVE = BOT.replace('bot.json', 'live.json');
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
 
 Deno.serve(async (req) => {
@@ -62,6 +69,17 @@ Deno.serve(async (req) => {
       const ev = r.ok ? botEvents(await r.json(), Date.now()) : [];
       if (ev.length) await db.from('push_queue').upsert(ev, { onConflict: 'key', ignoreDuplicates: true });
     } catch (e) { console.log('bot', String(e)); }
+    try {
+      const { data: al, error: ae } = await db.from('price_alerts').select('id,user_id,sym,price,dir,created_at').is('hit_at', null).limit(5000);
+      if (ae) throw ae;
+      if (al!.length) {
+        const r = await fetch(LIVE + '?t=' + Date.now());
+        for (const { a, p } of r.ok ? alertHits(al!, await r.json(), Date.now()) : []) {
+          const { error: qe } = await db.from('push_queue').upsert(alertMsg(a, p), { onConflict: 'key', ignoreDuplicates: true });
+          if (!qe) await db.from('price_alerts').update({ hit_at: new Date().toISOString(), hit_price: p }).eq('id', a.id).is('hit_at', null);
+        }
+      }
+    } catch (e) { console.log('alerts', JSON.stringify(e), String(e)); }
     const { data: jobs, error } = await db.from('push_queue').update({ sent_at: new Date().toISOString() })
       .is('sent_at', null).gt('created_at', new Date(Date.now() - 36e5).toISOString()).select('*');
     if (error) throw error;
