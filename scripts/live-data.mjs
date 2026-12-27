@@ -61,13 +61,13 @@ const all = full ? new Set([...quick, ...Object.keys(MAP), ...MAIN, ...MORE, ...
 await pool(all, 8, async s => {
   const d = await bars(s, '1d', full || s === 'SPY' || PRO[s] ? '2y' : '1y', true); if (!d) return; raw[s] = d;
   const last = Number.isFinite(d.last) ? d.last : d.b.at(-1)[4]; live.quotes[s] = { p: rnd(last), prev: d.b.at(-2)[4] };
-  const f = `${OUT}/b/${s}.json`, o = readJ(f, {}); o.at = now; o.D = cut(d.b).slice(-180);
+  const f = `${OUT}/b/${s}.json`, o = readJ(f, {}); o.at = now; o.D = d.b.slice(-250);
   if (CORE.includes(s) || (full && (MAIN.includes(s) || MAP[s])) || active().some(t => t.sym === s) || (movers.includes(s) && !o['15'])) {
-    const a = await bars(s, '15m', CORE.includes(s) ? '1mo' : '5d'), h = await bars(s, '60m', '1mo'); if (a) { o['15'] = a.b.slice(-300); raw[s].m15 = a.b; } if (h) o['60'] = h.b.slice(-220);
-    if (CORE.includes(s)) { const m = await bars(s, '5m', '2d'); if (m) o['5'] = m.b.slice(-300); }
+    const a = await bars(s, '15m', CORE.includes(s) ? '1mo' : '5d', true), h = await bars(s, '60m', '1mo', true); if (a) { o['15'] = a.b.slice(-300); raw[s].m15 = a.b; } if (h) o['60'] = h.b.slice(-220);
+    if (CORE.includes(s)) { const m = await bars(s, '5m', '2d', true); if (m) o['5'] = m.b.slice(-300); }
   }
   writeFileSync(f, JSON.stringify(o));
-  if (CORE.includes(s)) { live.bars[s + '|D'] = o.D.slice(-90); for (const k of ['15', '60']) if (o[k]) live.bars[s + '|' + k] = o[k].slice(-160); }
+  if (CORE.includes(s)) { live.bars[s + '|D'] = cut(o.D.slice(-90)); for (const k of ['15', '60']) if (o[k]) live.bars[s + '|' + k] = cut(o[k].slice(-160)); }
 });
 const okN = Object.keys(live.quotes).length; console.log('quotes', okN, 'of', all.size, 'full', full, 'movers', up.length, dn.length, act.length);
 if (okN < 8) { console.log('too little data, keeping previous'); process.exit(1); }
