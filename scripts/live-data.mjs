@@ -2,6 +2,7 @@
 // live.json: מחירים, נרות עיקריים, מניות שזזות, ביצועים. b/SYM.json: נרות לכל מניה. bot.json: הבוט, שרץ לבד.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { step, swing, il, R, PRO, RULES, look } from './bot.mjs';
+import { runLab, STK } from './lab.mjs';
 const OUT = process.argv[2] || '/tmp/out', now = Math.floor(Date.now() / 1000);
 mkdirSync(OUT + '/b', { recursive: true });
 const readJ = (f, d) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return d; } };
@@ -53,7 +54,7 @@ bot.trades.forEach(t => { if (!t.stop0 && S0[t.id]) t.stop0 = S0[t.id]; });
 const active = () => bot.trades.filter(t => t.kind === 'open' || t.kind === 'pending');
 
 // ---- מחירים ונרות
-const quick = new Set([...CORE, ...Object.keys(PRO), 'VIX', 'DXY', 'CL', 'NVDA', 'TSLA', 'COIN', 'MSTR', 'BITX', 'SPY', ...active().map(t => t.sym), ...movers.slice(0, 30)]);
+const quick = new Set([...CORE, ...Object.keys(PRO), 'VIX', 'DXY', 'CL', 'NVDA', 'TSLA', 'COIN', 'MSTR', 'BITX', 'SPY', ...active().map(t => t.sym), ...(bot.lab?.trades || []).filter(t => t.kind === 'open' || t.kind === 'pending').map(t => t.sym), ...movers.slice(0, 30)]);
 // מניות שחברים ביקשו עליהן התראת מחיר (רק שמות)
 try { globalThis.window = {}; new Function('window', readFileSync('config.js', 'utf8'))(globalThis.window); const c = window.APP_CONFIG, r = await fetch(c.supabaseUrl + '/rest/v1/rpc/alert_symbols', { method: 'POST', headers: { apikey: c.supabaseAnonKey, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) }); const l = r.ok ? await r.json() : []; if (Array.isArray(l)) l.filter(x => /^[A-Z0-9.-]{1,10}$/.test(x)).slice(0, 80).forEach(x => quick.add(x)); console.log('alerts', r.status, l.length); } catch (e) { console.log('alerts', e.message); }
 // כל מניות ה-S&P 500, כדי שלכל עסקה יהיה גרף
@@ -128,6 +129,14 @@ if (full && ilN.m >= 1395 && wd >= 1 && wd <= 5 && bot.swingDay !== ilN.d && raw
 }
 bot.trades = [...active(), ...bot.trades.filter(t => t.kind === 'closed' || t.kind === 'cancelled').sort((a, b) => b.closedAt - a.closedAt).slice(0, 60)];
 bot.trades.forEach(t => { const q = live.quotes[t.sym]; if (q) { t.last = q.p; t.prev = q.prev; } if (t.kind === 'closed') t.r = +R(t).toFixed(2); });
+// ---- אסטרטגיה לכל שוק, למעלה ולמטה. נשמר בנפרד ב-bot.lab, ותקלה כאן לא עוצרת את הבוט הרגיל
+try {
+  const good = x => x[1] > 0 && x[3] > 0, M = { ST: {}, full }, len = 17 * 3600 + 300;
+  for (const s of ['NQ', 'GC']) if (raw[s]) M[s] = { len, closed: align(cut(raw[s].b).filter(good), s).filter(x => x[0] + len <= now), path: (raw[s].m15 || []).filter(x => good(x) && x[0] % 900 === 0 && x[0] + 900 <= now).map(x => x.slice(0, 5)) };
+  for (const s of new Set([...STK, ...(bot.lab?.trades || []).filter(t => t.m === 'ST').map(t => t.sym)])) if (raw[s]) { const b = cut(raw[s].b).filter(good); M.ST[s] = { len: 6.5 * 3600, name: raw[s].name, closed: b.filter(x => x[0] + 6.5 * 3600 + 900 <= now), path: b }; }
+  const sp = raw.SPY && cut(raw.SPY.b).filter(x => good(x) && x[0] + 6.5 * 3600 <= now); if (sp?.length >= 200) { const a = sp.slice(-200).reduce((q, x) => q + x[4], 0) / 200; M.bull = sp.at(-1)[4] > a ? 1 : -1; } else M.full = false;
+  bot.lab = runLab(bot.lab, M, now, rnd, il(now).dm); console.log('lab', JSON.stringify(bot.lab.state), bot.lab.trades.map(t => t.st + ' ' + t.sym + ' ' + t.kind).join(', '));
+} catch (e) { console.log('lab failed', e.stack); }
 bot.at = now;
 writeFileSync(OUT + '/bot.json', JSON.stringify(bot)); writeFileSync(OUT + '/live.json', JSON.stringify(live));
 console.log('bot', JSON.stringify(bot.state), active().map(t => t.sym + ' ' + t.kind).join(', '));
